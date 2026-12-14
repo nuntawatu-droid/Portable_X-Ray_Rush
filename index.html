@@ -1,0 +1,2860 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Portable X-Ray Rush — ภารกิจเอกซเรย์ถึงเตียงผู้ป่วย</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-navy: #0b1628;
+      --surface-dark: rgba(15, 28, 48, 0.88);
+      --surface-glass: rgba(15, 23, 42, 0.78);
+      --border-cyan: rgba(34, 211, 238, 0.35);
+      --teal: #0d9488;
+      --teal-light: #14b8a6;
+      --cyan: #22d3ee;
+      --navy: #0f172a;
+      --white: #f8fafc;
+      --muted: #94a3b8;
+      --warn: #facc15;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --radius: 14px;
+      --font: 'Prompt', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg-navy); color: var(--white); font-family: var(--font);
+    }
+
+    #game-canvas-wrap {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+    }
+    canvas { display: block; }
+
+    /* Screen overlays */
+    #flash-overlay {
+      position: fixed; inset: 0; pointer-events: none; z-index: 60;
+      opacity: 0; transition: opacity 0.12s ease-out;
+    }
+    #slip-overlay {
+      position: fixed; inset: 0; pointer-events: none; z-index: 15;
+      box-shadow: inset 0 0 80px rgba(250, 204, 21, 0.45);
+      opacity: 0; transition: opacity 0.25s;
+    }
+    #boost-overlay {
+      position: fixed; inset: 0; pointer-events: none; z-index: 14;
+      box-shadow: inset 0 0 90px rgba(34, 211, 238, 0.4);
+      opacity: 0; transition: opacity 0.25s;
+    }
+
+    /* HUD */
+    #hud {
+      position: fixed; inset: 0; pointer-events: none; z-index: 20;
+      display: none; padding: 14px;
+    }
+    .hud-top {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+      flex-wrap: wrap;
+    }
+    .hud-panel {
+      background: var(--surface-glass);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-cyan);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      pointer-events: auto;
+    }
+    .hud-stats {
+      display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    }
+    .stat-block {
+      display: flex; flex-direction: column; min-width: 68px;
+    }
+    .stat-label {
+      font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .stat-val {
+      font-size: 20px; font-weight: 700; color: var(--white); line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-val.cyan { color: var(--cyan); }
+    .stat-val.warn { color: var(--warn); }
+    .stat-val.danger { color: var(--danger); }
+
+    .battery-wrap {
+      width: 96px; height: 10px; background: rgba(255,255,255,0.12);
+      border-radius: 999px; overflow: hidden; margin-top: 4px;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+    .battery-fill {
+      height: 100%; width: 100%; background: linear-gradient(90deg, var(--teal-light), var(--cyan));
+      transition: width 0.2s, background 0.2s;
+    }
+
+    .hearts-row {
+      display: flex; align-items: center; gap: 4px; font-size: 18px; margin-top: 2px;
+    }
+    .shield-badge {
+      display: none; align-items: center; gap: 4px; font-size: 11px; font-weight: 700;
+      background: rgba(34, 211, 238, 0.2); border: 1px solid var(--cyan); color: var(--cyan);
+      padding: 2px 7px; border-radius: 999px; margin-left: 4px;
+    }
+    .shield-badge.active { display: inline-flex; }
+
+    .hud-center-banner {
+      position: fixed; top: 82px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      pointer-events: none; z-index: 25;
+    }
+    .zone-pill {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border-cyan);
+      padding: 6px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; color: var(--cyan);
+      display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+    }
+    .dist-badge {
+      background: rgba(13, 148, 136, 0.35); color: #fff; padding: 2px 9px;
+      border-radius: 999px; font-size: 12px; font-variant-numeric: tabular-nums;
+    }
+    .status-alerts {
+      display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+    }
+    .alert-chip {
+      font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px;
+      animation: pulseChip 0.9s infinite alternate;
+    }
+    .alert-chip.slip { background: rgba(250, 204, 21, 0.25); border: 1px solid var(--warn); color: var(--warn); }
+    .alert-chip.boost { background: rgba(34, 211, 238, 0.25); border: 1px solid var(--cyan); color: var(--cyan); }
+    .alert-chip.incline { background: rgba(249, 115, 22, 0.25); border: 1px solid #fb923c; color: #fdba74; }
+    .alert-chip.prompt { background: rgba(34, 197, 94, 0.28); border: 1px solid var(--success); color: #86efac; }
+
+    @keyframes pulseChip {
+      from { transform: scale(1); }
+      to { transform: scale(1.04); }
+    }
+
+    /* Minimap & Right controls */
+    .hud-right {
+      display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+    }
+    .minimap-box {
+      position: relative; width: 158px; height: 158px; padding: 6px;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    #minimap-canvas {
+      width: 144px; height: 144px; border-radius: 8px; background: rgba(8, 16, 30, 0.9);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+    }
+    .hud-icon-row {
+      display: flex; gap: 6px;
+    }
+    .icon-btn {
+      pointer-events: auto; cursor: pointer;
+      background: var(--surface-glass); border: 1px solid var(--border-cyan);
+      color: var(--white); border-radius: 10px; padding: 6px 11px;
+      font: inherit; font-size: 12px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 5px;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .icon-btn:hover { background: rgba(34, 211, 238, 0.2); }
+    .icon-btn:active { transform: scale(0.96); }
+
+    /* Bottom HUD: collected items + desktop hint */
+    .hud-bottom {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      pointer-events: none; z-index: 20;
+    }
+    .items-strip {
+      display: flex; gap: 8px; align-items: center; padding: 6px 14px;
+      font-size: 12px; color: var(--muted);
+    }
+    .item-pill {
+      display: inline-flex; align-items: center; gap: 4px; color: var(--white);
+      font-weight: 600; background: rgba(255,255,255,0.08); padding: 2px 8px; border-radius: 999px;
+    }
+    .controls-hint {
+      font-size: 11px; color: rgba(226, 232, 240, 0.78);
+      background: rgba(15, 23, 42, 0.65); padding: 4px 12px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    /* Floating Popups */
+    #float-layer {
+      position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden;
+    }
+    .float-text {
+      position: absolute; left: 50%; top: 44%;
+      transform: translate(-50%, -50%);
+      font-size: 22px; font-weight: 800; text-shadow: 0 2px 10px rgba(0,0,0,0.75);
+      animation: floatUp 1.15s ease-out forwards;
+      white-space: nowrap;
+    }
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translate(-50%, 0) scale(0.8); }
+      18% { opacity: 1; transform: translate(-50%, -18px) scale(1.06); }
+      100% { opacity: 0; transform: translate(-50%, -78px) scale(0.96); }
+    }
+
+    /* Mobile Touch Controls */
+    #touch-controls {
+      position: fixed; inset: 0; pointer-events: none; z-index: 26; display: none;
+    }
+    .joystick-zone {
+      position: absolute; bottom: 24px; left: 22px; width: 124px; height: 124px;
+      border-radius: 50%; background: rgba(15, 23, 42, 0.55);
+      border: 2px solid rgba(34, 211, 238, 0.45);
+      pointer-events: auto; touch-action: none;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .joystick-knob {
+      width: 50px; height: 50px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, var(--cyan), var(--teal));
+      box-shadow: 0 0 16px rgba(34, 211, 238, 0.55);
+      transform: translate(0, 0); pointer-events: none;
+    }
+    .touch-btns {
+      position: absolute; bottom: 24px; right: 20px;
+      display: flex; flex-direction: column; gap: 10px; align-items: flex-end;
+      pointer-events: auto;
+    }
+    .touch-row { display: flex; gap: 10px; }
+    .touch-btn {
+      width: 62px; height: 62px; border-radius: 50%;
+      border: 2px solid var(--border-cyan); background: rgba(15, 23, 42, 0.78);
+      color: var(--white); font: inherit; font-size: 12px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      touch-action: none; cursor: pointer;
+    }
+    .touch-btn.brake { border-color: var(--danger); color: #fca5a5; }
+    .touch-btn.sprint { border-color: var(--warn); color: var(--warn); }
+    .touch-btn.action { border-color: var(--success); color: #86efac; }
+    .touch-btn:active { transform: scale(0.92); background: rgba(34, 211, 238, 0.3); }
+
+    /* Modal Screens (Start, Full Map, Ward X-Ray, Summary) */
+    .screen-modal {
+      position: fixed; inset: 0; z-index: 40;
+      background: radial-gradient(circle at 50% 25%, rgba(13, 148, 136, 0.25), rgba(8, 15, 30, 0.94));
+      backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 18px;
+      overflow-y: auto;
+    }
+    .screen-modal.open { display: flex; }
+
+    .modal-card {
+      width: 100%; max-width: 780px;
+      background: linear-gradient(160deg, rgba(15, 28, 48, 0.96), rgba(11, 20, 36, 0.98));
+      border: 1px solid rgba(34, 211, 238, 0.38);
+      border-radius: 20px; padding: 26px 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      max-height: 92vh; overflow-y: auto;
+    }
+    .brand-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(34, 211, 238, 0.14); border: 1px solid rgba(34, 211, 238, 0.35);
+      color: var(--cyan); font-size: 12px; font-weight: 700;
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 10px;
+    }
+    h1.title {
+      margin: 0 0 6px; font-size: clamp(24px, 4vw, 34px); font-weight: 800;
+      background: linear-gradient(90deg, #ffffff, #67e8f9, #2dd4bf);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      line-height: 1.2;
+    }
+    .subtitle {
+      margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.55;
+    }
+
+    .level-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px; margin-bottom: 18px;
+    }
+    .level-card {
+      background: rgba(255,255,255,0.04); border: 2px solid rgba(148, 163, 184, 0.22);
+      border-radius: 14px; padding: 14px; cursor: pointer; text-align: left;
+      color: var(--white); font: inherit; transition: all 0.18s;
+    }
+    .level-card:hover { border-color: rgba(34, 211, 238, 0.55); background: rgba(34, 211, 238, 0.08); }
+    .level-card.selected {
+      border-color: var(--cyan); background: rgba(13, 148, 136, 0.22);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.18);
+    }
+    .level-badge {
+      display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px;
+      border-radius: 999px; margin-bottom: 6px;
+    }
+    .lvl-easy { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+    .lvl-med { background: rgba(250, 204, 21, 0.2); color: #fde047; }
+    .lvl-hard { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+    .level-name { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .level-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+    .guide-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px; margin-bottom: 20px;
+    }
+    .guide-box {
+      background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 12px; padding: 12px 14px; font-size: 12.5px; color: #cbd5e1;
+    }
+    .guide-box h3 {
+      margin: 0 0 8px; font-size: 13.5px; color: var(--cyan); font-weight: 700;
+    }
+    .guide-box ul { margin: 0; padding-left: 16px; line-height: 1.6; }
+    kbd {
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 5px; padding: 1px 6px; font-size: 11px; font-weight: 700; color: #fff;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--teal), #0284c7);
+      color: #fff; border: none; border-radius: 12px; padding: 13px 26px;
+      font: inherit; font-size: 16px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 8px 24px rgba(13, 148, 136, 0.45);
+      transition: transform 0.14s, filter 0.14s;
+    }
+    .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(1px); }
+    .btn-secondary {
+      background: rgba(255,255,255,0.08); color: var(--white);
+      border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 12px;
+      padding: 12px 20px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .btn-secondary:hover { background: rgba(255,255,255,0.14); }
+    .btn-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+
+    /* Ward X-Ray Imaging UI */
+    #xray-ui {
+      position: fixed; inset: 0; z-index: 35; pointer-events: none;
+      display: none; padding: 16px;
+      align-items: center; justify-content: flex-end;
+    }
+    #xray-ui.open { display: flex; }
+    .xray-panel {
+      pointer-events: auto; width: 100%; max-width: 390px;
+      background: rgba(11, 22, 40, 0.93); backdrop-filter: blur(12px);
+      border: 1px solid rgba(34, 211, 238, 0.48); border-radius: 18px;
+      padding: 18px 20px; box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+      max-height: 92vh; overflow-y: auto;
+    }
+    .xray-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+    }
+    .case-title {
+      font-size: 19px; font-weight: 800; color: var(--cyan); margin: 0;
+    }
+    .attempt-pill {
+      font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+      background: rgba(250, 204, 21, 0.18); color: var(--warn); border: 1px solid rgba(250, 204, 21, 0.4);
+    }
+    .align-box {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(148,163,184,0.2);
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .dpad {
+      display: grid; grid-template-columns: repeat(3, 34px); grid-template-rows: repeat(3, 34px);
+      gap: 4px;
+    }
+    .dpad button {
+      background: rgba(34, 211, 238, 0.14); border: 1px solid rgba(34, 211, 238, 0.4);
+      color: var(--white); border-radius: 8px; font-size: 14px; font-weight: 700;
+      cursor: pointer; touch-action: none;
+    }
+    .dpad button:active { background: var(--cyan); color: var(--navy); }
+    .dpad .empty { visibility: hidden; }
+
+    .slider-group { margin-bottom: 14px; }
+    .slider-top {
+      display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 6px;
+    }
+    .slider-track-wrap {
+      position: relative; height: 24px; display: flex; align-items: center;
+    }
+    .optimal-band {
+      position: absolute; height: 10px; border-radius: 999px;
+      background: rgba(34, 197, 94, 0.55); border: 1px solid #4ade80;
+      pointer-events: none; z-index: 1;
+    }
+    .xray-slider {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 8px;
+      border-radius: 999px; background: rgba(148, 163, 184, 0.28); outline: none;
+      position: relative; z-index: 2; cursor: pointer;
+    }
+    .xray-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 20px; height: 20px;
+      border-radius: 50%; background: var(--cyan); border: 2px solid #fff;
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.8); cursor: pointer;
+    }
+
+    .expose-btn {
+      width: 100%; padding: 13px; border-radius: 12px; border: none;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff; font: inherit; font-size: 16px; font-weight: 800;
+      letter-spacing: 0.06em; cursor: pointer;
+      box-shadow: 0 8px 24px rgba(234, 88, 12, 0.45);
+      transition: transform 0.12s, filter 0.12s;
+    }
+    .expose-btn:hover { filter: brightness(1.08); }
+    .expose-btn:active { transform: scale(0.98); }
+
+    .xray-preview-wrap {
+      display: none; margin-top: 12px; text-align: center;
+      background: #020617; border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 12px; padding: 10px;
+    }
+    .xray-preview-wrap.show { display: block; }
+    #radiograph-canvas {
+      width: 100%; max-width: 240px; height: 200px; border-radius: 8px;
+      background: #000; border: 1px solid #334155; margin: 0 auto 8px; display: block;
+    }
+    .xray-feedback {
+      font-size: 13px; font-weight: 600; margin-bottom: 10px; line-height: 1.45;
+    }
+
+    /* Full Map Modal */
+    #fullmap-canvas {
+      width: 100%; max-width: 660px; height: auto; aspect-ratio: 16 / 10;
+      background: #071120; border-radius: 14px; border: 1px solid var(--border-cyan);
+      display: block; margin: 12px auto 16px;
+    }
+
+    /* Summary Grid */
+    .grade-circle {
+      width: 88px; height: 88px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 44px; font-weight: 800;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.22), rgba(13, 148, 136, 0.35));
+      border: 3px solid var(--cyan); color: #fff;
+      box-shadow: 0 0 30px rgba(34, 211, 238, 0.35);
+      flex-shrink: 0;
+    }
+    .summary-head {
+      display: flex; align-items: center; gap: 18px; margin-bottom: 18px;
+    }
+    .summary-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px; margin-bottom: 18px;
+    }
+    .summary-stat {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(148,163,184,0.2);
+      border-radius: 12px; padding: 12px;
+    }
+    .summary-stat .k { font-size: 12px; color: var(--muted); }
+    .summary-stat .v { font-size: 22px; font-weight: 800; color: var(--white); margin-top: 2px; }
+
+    /* Error fallback */
+    #webgl-error {
+      display: none; position: fixed; inset: 0; z-index: 99;
+      background: var(--bg-navy); align-items: center; justify-content: center;
+      padding: 24px; text-align: center;
+    }
+
+    @media (max-width: 768px) {
+      .hud-stats { gap: 10px; }
+      .stat-val { font-size: 16px; }
+      .minimap-box { width: 122px; height: 122px; }
+      #minimap-canvas { width: 110px; height: 110px; }
+      .controls-hint { display: none; }
+      .hud-bottom { bottom: 156px; }
+      #xray-ui { align-items: flex-end; justify-content: center; padding: 10px; }
+      .xray-panel { max-width: 100%; max-height: 62vh; }
+    }
+  </style>
+</head>
+<body>
+  <div id="game-canvas-wrap"></div>
+  <div id="flash-overlay"></div>
+  <div id="slip-overlay"></div>
+  <div id="boost-overlay"></div>
+  <div id="float-layer"></div>
+
+  <!-- WebGL / CDN Fallback -->
+  <div id="webgl-error">
+    <div class="modal-card" style="max-width: 480px;">
+      <h2 style="margin-top:0; color:var(--warn);">ไม่สามารถโหลดเอนจิน 3D ได้</h2>
+      <p style="color:var(--muted); font-size:14px;">
+        เบราว์เซอร์ของคุณอาจไม่รองรับ WebGL หรือไม่สามารถเชื่อมต่อไลบรารี Three.js ได้ กรุณารีเฟรชหน้านี้หรือเปิดด้วยเบราว์เซอร์รุ่นใหม่
+      </p>
+    </div>
+  </div>
+
+  <!-- Main Gameplay HUD -->
+  <div id="hud">
+    <div class="hud-top">
+      <div class="hud-panel hud-stats">
+        <div class="stat-block">
+          <span class="stat-label">Score</span>
+          <span class="stat-val cyan" id="hud-score">0</span>
+        </div>
+        <div class="stat-block">
+          <span class="stat-label">Time</span>
+          <span class="stat-val" id="hud-time">90s</span>
+        </div>
+        <div class="stat-block">
+          <span class="stat-label">Battery <span id="hud-bat-txt">100%</span></span>
+          <div class="battery-wrap"><div class="battery-fill" id="hud-bat-bar"></div></div>
+        </div>
+        <div class="stat-block">
+          <span class="stat-label">Hearts</span>
+          <div class="hearts-row">
+            <span id="hud-hearts">❤️❤️❤️</span>
+            <span class="shield-badge" id="hud-shield">🛡️ เกราะ</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="hud-panel minimap-box">
+          <canvas id="minimap-canvas" width="160" height="160"></canvas>
+        </div>
+        <div class="hud-icon-row">
+          <button class="icon-btn" id="btn-map" title="เปิดแผนที่ใหญ่ (M)">🗺️ แผนที่ (M)</button>
+          <button class="icon-btn" id="btn-mute" title="เปิด/ปิดเสียง">🔊 เสียง</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-center-banner">
+      <div class="zone-pill">
+        <span id="hud-zone">START : แผนกรังสี (Radiology)</span>
+        <span class="dist-badge" id="hud-dist">เหลือ 238 ม.</span>
+      </div>
+      <div class="status-alerts" id="hud-alerts"></div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="hud-panel items-strip" id="hud-items">
+        <span>Item ที่เก็บได้:</span>
+        <span class="item-pill">📦 <span id="hud-item-count">0</span></span>
+        <span class="item-pill">🎞️ Detector: <span id="hud-det-count">0</span></span>
+      </div>
+      <div class="controls-hint">
+        <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / ลูกศร เข็นเครื่อง • <kbd>Shift</kbd> เร่งเร็ว • <kbd>Space</kbd> เบรกฉุกเฉิน • <kbd>E</kbd> เก็บ/ถ่ายภาพ • <kbd>M</kbd> แผนที่ใหญ่
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Touch Controls -->
+  <div id="touch-controls">
+    <div class="joystick-zone" id="joystick-zone">
+      <div class="joystick-knob" id="joystick-knob"></div>
+    </div>
+    <div class="touch-btns">
+      <div class="touch-row">
+        <button class="touch-btn action" id="touch-action">⚡<br>E</button>
+        <button class="touch-btn sprint" id="touch-sprint">💨<br>เร่ง</button>
+      </div>
+      <div class="touch-row">
+        <button class="touch-btn brake" id="touch-brake">🛑<br>เบรก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ward X-Ray Imaging UI -->
+  <div id="xray-ui">
+    <div class="xray-panel">
+      <div class="xray-header">
+        <div>
+          <div style="font-size:11px; color:var(--muted); text-transform:uppercase;">โหมดถ่ายภาพเอกซเรย์ข้างเตียง</div>
+          <h2 class="case-title" id="xray-case-name">Chest PA</h2>
+        </div>
+        <span class="attempt-pill" id="xray-attempts">โอกาส: 3/3</span>
+      </div>
+      <p style="margin:0 0 12px; font-size:12.5px; color:#cbd5e1;" id="xray-case-desc">
+        เลื่อนแขนหลอดเอกซเรย์ให้ลำแสงสีฟ้าตรงกลางลำตัวผู้ป่วย แล้วปรับค่า kVp และ mAs ให้อยู่ในช่วงแถบสีเขียว
+      </p>
+
+      <div class="align-box">
+        <div>
+          <div style="font-size:12px; color:var(--muted);">การจัดตำแหน่งหลอดเอกซเรย์</div>
+          <div style="font-size:16px; font-weight:800; margin-top:2px;" id="xray-align-status">กำลังจัดตำแหน่ง...</div>
+          <div style="font-size:11px; color:var(--muted); margin-top:4px;">ใช้ลูกศร / WASD หรือปุ่มด้านขวา</div>
+        </div>
+        <div class="dpad">
+          <div class="empty"></div>
+          <button id="dpad-up">↑</button>
+          <div class="empty"></div>
+          <button id="dpad-left">←</button>
+          <button id="dpad-center" title="ศูนย์กลาง">◎</button>
+          <button id="dpad-right">→</button>
+          <div class="empty"></div>
+          <button id="dpad-down">↓</button>
+          <div class="empty"></div>
+        </div>
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-top">
+          <span>ค่าแรงดันหลอด (kVp)</span>
+          <span style="color:var(--cyan);" id="val-kvp">80 kVp</span>
+        </div>
+        <div class="slider-track-wrap">
+          <div class="optimal-band" id="band-kvp"></div>
+          <input type="range" class="xray-slider" id="slider-kvp" min="50" max="130" step="1" value="75" />
+        </div>
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-top">
+          <span>ค่าปริมาณรังสี (mAs)</span>
+          <span style="color:var(--cyan);" id="val-mas">10.0 mAs</span>
+        </div>
+        <div class="slider-track-wrap">
+          <div class="optimal-band" id="band-mas"></div>
+          <input type="range" class="xray-slider" id="slider-mas" min="1" max="45" step="0.5" value="12" />
+        </div>
+      </div>
+
+      <button class="expose-btn" id="btn-expose">☢️ EXPOSE — กดถ่ายภาพเอกซเรย์</button>
+
+      <div class="xray-preview-wrap" id="xray-preview-wrap">
+        <canvas id="radiograph-canvas" width="240" height="200"></canvas>
+        <div class="xray-feedback" id="xray-feedback"></div>
+        <button class="btn-primary" id="btn-xray-next" style="width:100%; display:none;">ดูสรุปคะแนนภารกิจ →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Start Screen Modal -->
+  <div class="screen-modal open" id="start-modal">
+    <div class="modal-card">
+      <div class="brand-tag">🏥 3D RADIOLOGIC TECHNOLOGY SIMULATION</div>
+      <h1 class="title">Portable X-Ray Rush</h1>
+      <p class="subtitle">
+        ภารกิจเอกซเรย์ถึงเตียงผู้ป่วย! สวมบทบาทนักรังสีเทคนิค เข็นเครื่อง Portable X-Ray จากแผนกรังสีฝ่าดงอุปสรรคผ่าน Corridor A → OPD → ER → Corridor B ไปยังเตียงผู้ป่วยเป้าหมายที่ Ward พร้อมจัดท่าและตั้งค่า kVp / mAs ถ่ายภาพให้แม่นยำ
+      </p>
+
+      <div style="font-size:13px; font-weight:700; color:var(--cyan); margin-bottom:8px;">เลือกระดับความยาก (Difficulty Level)</div>
+      <div class="level-grid" id="level-grid">
+        <button class="level-card selected" data-level="1">
+          <span class="level-badge lvl-easy">Level 1 • ง่าย</span>
+          <div class="level-name">Ward ทั่วไป (Medicine)</div>
+          <div class="level-desc">เวลา 90 วินาที • คนเดินปานกลาง เหมาะสำหรับฝึกควบคุมเครื่อง</div>
+        </button>
+        <button class="level-card" data-level="2">
+          <span class="level-badge lvl-med">Level 2 • ยากขึ้น</span>
+          <div class="level-name">หอผู้ป่วยวิกฤต (ICU)</div>
+          <div class="level-desc">เวลา 75 วินาที • อุปสรรคหนาแน่นขึ้น ประตูและรถสวนเร็วขึ้น</div>
+        </button>
+        <button class="level-card" data-level="3">
+          <span class="level-badge lvl-hard">Level 3 • ยากที่สุด</span>
+          <div class="level-name">ฉุกเฉินเร่งด่วน (ER Rush)</div>
+          <div class="level-desc">เวลา 60 วินาที • คนเยอะมาก ทางแคบเร่งด่วน ท้าทายระดับโปร!</div>
+        </button>
+      </div>
+
+      <div class="guide-grid">
+        <div class="guide-box">
+          <h3>🎮 การควบคุม (Controls)</h3>
+          <ul>
+            <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> หรือลูกศร : เข็นเดินหน้า/ถอยหลัง/เลี้ยว</li>
+            <li><kbd>Shift</kbd> : เร่งเข็นเร็ว (ใช้แบตมากขึ้น)</li>
+            <li><kbd>Space</kbd> : เบรกฉุกเฉิน หยุดทันที</li>
+            <li><kbd>E</kbd> : เก็บ Item ใกล้ตัว / รับใบสั่ง / เริ่มถ่ายภาพ</li>
+            <li><kbd>M</kbd> : เปิดแผนที่โรงพยาบาลขนาดใหญ่</li>
+          </ul>
+        </div>
+        <div class="guide-box">
+          <h3>⚡ กติกา & ไอเท็ม</h3>
+          <ul>
+            <li>หลบคนเดิน รถเข็น ป้ายพื้นเปียก (ลื่น 3 วิ) และประตูอัตโนมัติ</li>
+            <li>ชนอุปสรรค: เสีย <strong>-50 คะแนน</strong>, เวลา <strong>-3 วิ</strong>, หัวใจ <strong>-1</strong></li>
+            <li>เก็บ 🔋 แบต (+20%), 🎞️ Detector (+150), 🛡️ เสื้อตะกั่ว (กันชน 1 ครั้ง), ☕ กาแฟ (วิ่งเร็ว 5 วิ), ⏳ นาฬิกา (+5 วิ)</li>
+            <li>โบนัสไม่ชนใน Checkpoint <strong>+200</strong> • ถ่ายภาพเป๊ะ <strong>+300</strong></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" id="btn-start-game">🚀 เริ่มภารกิจเอกซเรย์</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full Hospital Map Modal -->
+  <div class="screen-modal" id="map-modal">
+    <div class="modal-card" style="max-width: 720px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="margin:0; color:var(--cyan);">🗺️ แผนที่เส้นทางโรงพยาบาล (Hospital Route Map)</h2>
+        <button class="btn-secondary" id="btn-close-map" style="padding:6px 14px;">ปิด (M)</button>
+      </div>
+      <canvas id="fullmap-canvas" width="660" height="410"></canvas>
+      <div style="display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--muted); justify-content:center;">
+        <span>🔵 เส้นทางนำทาง</span>
+        <span>🟢 ตำแหน่งคุณ</span>
+        <span>🟩 เตียงผู้ป่วยเป้าหมาย</span>
+        <span>🟡 อุปสรรค/รถเข็น</span>
+        <span>🟣 ประตูอัตโนมัติ</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mission Complete / Game Over Summary Modal -->
+  <div class="screen-modal" id="summary-modal">
+    <div class="modal-card" style="max-width: 640px;">
+      <div class="brand-tag" id="sum-tag">🏁 MISSION REPORT</div>
+      <div class="summary-head">
+        <div class="grade-circle" id="sum-grade">S</div>
+        <div>
+          <h1 class="title" id="sum-title" style="margin-bottom:4px;">ภารกิจสำเร็จ!</h1>
+          <p class="subtitle" id="sum-sub" style="margin:0;">คุณเข็นเครื่อง Portable X-Ray ถึงเตียงผู้ป่วยและถ่ายภาพได้สำเร็จ</p>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-stat"><div class="k">คะแนนรวม (Total Score)</div><div class="v" style="color:var(--cyan);" id="sum-score">0</div></div>
+        <div class="summary-stat"><div class="k">เวลาที่ใช้ (Time Used)</div><div class="v" id="sum-time">0s</div></div>
+        <div class="summary-stat"><div class="k">จำนวนครั้งที่ชน</div><div class="v" id="sum-hits">0</div></div>
+        <div class="summary-stat"><div class="k">Item ที่เก็บได้</div><div class="v" id="sum-items">0</div></div>
+      </div>
+
+      <div class="guide-box" id="sum-breakdown" style="margin-bottom:18px; line-height:1.7;"></div>
+
+      <div class="btn-row">
+        <button class="btn-secondary" id="btn-change-level">เลือกระดับอื่น</button>
+        <button class="btn-primary" id="btn-play-again">🔄 เล่นอีกครั้ง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js r128 from cdnjs -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      if (typeof THREE === 'undefined') {
+        document.getElementById('webgl-error').style.display = 'flex';
+        return;
+      }
+
+      // =========================================================
+      // 1. AUDIO ENGINE (Procedural Web Audio API - Zero external files)
+      // =========================================================
+      const AudioFX = {
+        ctx: null,
+        muted: false,
+        init() {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        },
+        tone(freq, dur, type = 'sine', vol = 0.14, delay = 0) {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur);
+        },
+        pickup() {
+          this.tone(587, 0.09, 'sine', 0.12, 0);
+          this.tone(880, 0.14, 'triangle', 0.12, 0.06);
+        },
+        hit() {
+          this.tone(140, 0.18, 'sawtooth', 0.18, 0);
+          this.tone(95, 0.22, 'square', 0.12, 0.06);
+        },
+        shield() {
+          this.tone(420, 0.12, 'triangle', 0.14, 0);
+          this.tone(640, 0.18, 'sine', 0.14, 0.07);
+        },
+        slip() {
+          this.tone(360, 0.1, 'sine', 0.1, 0);
+          this.tone(240, 0.15, 'sine', 0.1, 0.07);
+          this.tone(320, 0.12, 'sine', 0.08, 0.16);
+        },
+        checkpoint() {
+          this.tone(523, 0.1, 'triangle', 0.13, 0);
+          this.tone(659, 0.1, 'triangle', 0.13, 0.08);
+          this.tone(784, 0.2, 'triangle', 0.14, 0.16);
+        },
+        expose() {
+          this.tone(980, 0.08, 'sine', 0.12, 0);
+          this.tone(1320, 0.28, 'sine', 0.16, 0.12);
+        },
+        victory() {
+          [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.22, 'triangle', 0.15, i * 0.1));
+        },
+        fail() {
+          [340, 290, 220].forEach((f, i) => this.tone(f, 0.22, 'sawtooth', 0.1, i * 0.12));
+        }
+      };
+
+      // =========================================================
+      // 2. LEVEL CONFIG & HOSPITAL MAP GEOMETRY
+      // =========================================================
+      const LEVELS = {
+        1: { name: 'Ward ทั่วไป (Medicine)', time: 90, npcMult: 0.85, speedMult: 0.85, doorCycle: 7.0, targetLabel: 'Medicine Ward' },
+        2: { name: 'หอผู้ป่วยวิกฤต (ICU)', time: 75, npcMult: 1.15, speedMult: 1.1, doorCycle: 5.4, targetLabel: 'ICU Ward' },
+        3: { name: 'ฉุกเฉินเร่งด่วน (ER Rush)', time: 60, npcMult: 1.45, speedMult: 1.32, doorCycle: 4.2, targetLabel: 'Emergency Ward' }
+      };
+
+      const XRAY_CASES = [
+        {
+          id: 'chest_pa',
+          name: 'Chest PA (ทรวงอกท่าตรง)',
+          desc: 'ผู้ป่วยสงสัยปอดอักเสบ — จัดลำแสงตรงกลางทรวงอก (T7) และปรับ kVp / mAs ให้เหมาะสม',
+          kvpMin: 100, kvpMax: 120, masMin: 2.0, masMax: 4.5,
+          targetOffsetX: 0.0, targetOffsetZ: -0.15
+        },
+        {
+          id: 'chest_ap',
+          name: 'Chest AP Supine (ทรวงอกท่านอนหงาย)',
+          desc: 'ผู้ป่วยนอนติดเตียง ไม่สามารถลุกยืนได้ — จัดหลอดตรงกลางอกและปรับค่าเทคนิคสำหรับท่านอน',
+          kvpMin: 80, kvpMax: 95, masMin: 2.5, masMax: 5.5,
+          targetOffsetX: 0.0, targetOffsetZ: -0.12
+        },
+        {
+          id: 'abdomen',
+          name: 'Abdomen Supine (ช่องท้องท่านอน)',
+          desc: 'ผู้ป่วยปวดท้องเฉียบพลัน — เลื่อนหลอดลงมาตรงกึ่งกลางช่องท้อง (Iliac crest) และเพิ่มค่า mAs',
+          kvpMin: 70, kvpMax: 85, masMin: 20.0, masMax: 35.0,
+          targetOffsetX: 0.0, targetOffsetZ: 0.35
+        }
+      ];
+
+      // Walkable rectangles defining the entire 3D hospital floor plan
+      const WALKABLE_ZONES = [
+        { id: 'start', name: 'START : แผนกรังสี (Radiology)', minX: -9, maxX: 9, minZ: -14, maxZ: 8 },
+        { id: 'cp1', name: 'CHECKPOINT 1 : ระเบียงกลาง (Corridor A)', minX: -5.5, maxX: 5.5, minZ: -64, maxZ: -14 },
+        { id: 'cp2', name: 'CHECKPOINT 2 : แผนกผู้ป่วยนอก (OPD)', minX: -10, maxX: 10, minZ: -104, maxZ: -64 },
+        { id: 'cp3', name: 'CHECKPOINT 3 : แผนกฉุกเฉิน (ER)', minX: -9, maxX: 9, minZ: -144, maxZ: -104 },
+        { id: 'cp4a', name: 'CHECKPOINT 4 : ระเบียงเชื่อมตึก (Corridor B)', minX: -4.0, maxX: 4.0, minZ: -180, maxZ: -144 },
+        { id: 'cp4b', name: 'CHECKPOINT 4 : ระเบียงเชื่อมตึก (โค้งหักศอก)', minX: 4.0, maxX: 44.0, minZ: -180, maxZ: -172 },
+        { id: 'finish', name: 'FINISH : Ward ผู้ป่วยใน', minX: 44.0, maxX: 66.0, minZ: -186, maxZ: -166 }
+      ];
+
+      const CHECKPOINTS = [
+        { idx: 0, name: 'START : แผนกรังสี', x: 0, z: 0, yaw: 0 },
+        { idx: 1, name: 'CP1 : Corridor A', x: 0, z: -16, yaw: 0 },
+        { idx: 2, name: 'CP2 : OPD', x: 0, z: -66, yaw: 0 },
+        { idx: 3, name: 'CP3 : ER', x: 0, z: -106, yaw: 0 },
+        { idx: 4, name: 'CP4 : Corridor B', x: 0, z: -146, yaw: 0 }
+      ];
+
+      const TARGET_BED = { x: 58, z: -176 };
+
+      // Smooth ramp height function in Corridor A (z from -28 to -54)
+      function getFloorHeight(x, z) {
+        if (Math.abs(x) <= 6 && z <= -28 && z >= -54) {
+          if (z >= -38) {
+            // Going uphill from z=-28 (y=0) to z=-38 (y=1.1)
+            return ((z - (-28)) / (-10)) * 1.1;
+          } else if (z >= -44) {
+            // Flat upper bridge
+            return 1.1;
+          } else {
+            // Going downhill from z=-44 (y=1.1) to z=-54 (y=0)
+            return (1 - ((z - (-44)) / (-10))) * 1.1;
+          }
+        }
+        return 0;
+      }
+
+      function getSlopeInDirection(x, z, dirX, dirZ) {
+        const h1 = getFloorHeight(x, z);
+        const h2 = getFloorHeight(x + dirX * 0.5, z + dirZ * 0.5);
+        return (h2 - h1) / 0.5;
+      }
+
+      function isInsideWalkable(x, z, pad = 0.85) {
+        // Check each zone with padding, allowing seamless transitions across shared edges
+        for (let i = 0; i < WALKABLE_ZONES.length; i++) {
+          const r = WALKABLE_ZONES[i];
+          if (x >= r.minX + pad && x <= r.maxX - pad && z >= r.minZ + pad && z <= r.maxZ - pad) {
+            return true;
+          }
+        }
+        // Check seam bridges between connected zones so player doesn't snag on boundary padding
+        if (Math.abs(x) <= 4.65 && z <= -12 && z >= -16) return true;
+        if (Math.abs(x) <= 4.65 && z <= -62 && z >= -66) return true;
+        if (Math.abs(x) <= 8.15 && z <= -102 && z >= -106) return true;
+        if (Math.abs(x) <= 3.15 && z <= -142 && z >= -146) return true;
+        if (x >= 2.5 && x <= 5.5 && z <= -172.85 && z >= -179.15) return true;
+        if (x >= 42.5 && x <= 45.5 && z <= -172.85 && z >= -179.15) return true;
+        return false;
+      }
+
+      function getCurrentZoneName(x, z) {
+        for (let i = WALKABLE_ZONES.length - 1; i >= 0; i--) {
+          const r = WALKABLE_ZONES[i];
+          if (x >= r.minX && x <= r.maxX && z >= r.minZ && z <= r.maxZ) return r.name;
+        }
+        return 'โรงพยาบาล';
+      }
+
+      function getRemainingDistance(x, z) {
+        if (z > -176 && x < 4) {
+          return Math.max(0, Math.round((z - (-176)) + (TARGET_BED.x - x)));
+        }
+        return Math.max(0, Math.round(Math.hypot(TARGET_BED.x - x, TARGET_BED.z - z)));
+      }
+
+      // =========================================================
+      // 3. THREE.JS SCENE SETUP
+      // =========================================================
+      const wrap = document.getElementById('game-canvas-wrap');
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      } catch (e) {
+        document.getElementById('webgl-error').style.display = 'flex';
+        return;
+      }
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      wrap.appendChild(renderer.domElement);
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0d1b2a);
+      scene.fog = new THREE.Fog(0x0d1b2a, 42, 115);
+
+      const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 180);
+
+      // Lighting: bright futuristic hospital look
+      const hemiLight = new THREE.HemisphereLight(0xe0f7fa, 0x1e293b, 0.95);
+      scene.add(hemiLight);
+
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.72);
+      dirLight.position.set(25, 45, 20);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 1024;
+      dirLight.shadow.mapSize.height = 1024;
+      scene.add(dirLight);
+
+      const playerSpot = new THREE.PointLight(0x22d3ee, 0.65, 22);
+      scene.add(playerSpot);
+
+      // Shared materials
+      const MAT = {
+        floor: new THREE.MeshStandardMaterial({ color: 0xeaf2f8, roughness: 0.42, metalness: 0.05 }),
+        floorAlt: new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.48 }),
+        wall: new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.65 }),
+        wallTrim: new THREE.MeshStandardMaterial({ color: 0x0d9488, roughness: 0.35 }),
+        wallNavy: new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.45 }),
+        ceiling: new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.8 }),
+        lightPanel: new THREE.MeshBasicMaterial({ color: 0xe0f2fe }),
+        guideLine: new THREE.MeshBasicMaterial({ color: 0x06b6d4 }),
+        guideArrow: new THREE.MeshBasicMaterial({ color: 0x22d3ee }),
+        warnYellow: new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 }),
+        erRed: new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.4 }),
+        metal: new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.28, metalness: 0.65 }),
+        darkMetal: new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35, metalness: 0.6 }),
+        glass: new THREE.MeshStandardMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.42, roughness: 0.1, metalness: 0.2 }),
+        skin: new THREE.MeshStandardMaterial({ color: 0xf6c9a5, roughness: 0.6 }),
+        scrubTeal: new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.55 }),
+        scrubBlue: new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.55 }),
+        apronNavy: new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.45 }),
+        white: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 }),
+        greenGlow: new THREE.MeshBasicMaterial({ color: 0x22c55e })
+      };
+
+      // Helper: create Thai/English CanvasTexture sign
+      function makeSignTexture(title, subtitle, bgHex = '#0f172a', accentHex = '#22d3ee') {
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 140;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = bgHex;
+        ctx.fillRect(0, 0, 512, 140);
+        ctx.strokeStyle = accentHex;
+        ctx.lineWidth = 8;
+        ctx.strokeRect(6, 6, 500, 128);
+        ctx.fillStyle = accentHex;
+        ctx.fillRect(6, 6, 20, 128);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 38px Prompt, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(title, 266, 66);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 24px Inter, Prompt, sans-serif';
+        ctx.fillText(subtitle, 266, 108);
+        const tex = new THREE.CanvasTexture(c);
+        return tex;
+      }
+
+      function addOverheadSign(x, z, rotY, title, sub, bg = '#0f172a', accent = '#22d3ee') {
+        const tex = makeSignTexture(title, sub, bg, accent);
+        const sign = new THREE.Mesh(
+          new THREE.BoxGeometry(5.2, 1.35, 0.22),
+          new THREE.MeshBasicMaterial({ map: tex })
+        );
+        const fy = getFloorHeight(x, z);
+        sign.position.set(x, fy + 4.35, z);
+        sign.rotation.y = rotY;
+        scene.add(sign);
+        // Hanging rods
+        [-2.0, 2.0].forEach(ox => {
+          const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.1, 8), MAT.darkMetal);
+          rod.position.set(x + (rotY === 0 ? ox : 0), fy + 5.4, z + (rotY !== 0 ? ox : 0));
+          scene.add(rod);
+        });
+      }
+
+      // =========================================================
+      // 4. BUILD 3D HOSPITAL ENVIRONMENT
+      // =========================================================
+      const staticGroup = new THREE.Group();
+      scene.add(staticGroup);
+
+      function addWall(x, y, z, w, h, d, mat = MAT.wall) {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+        mesh.position.set(x, y, z);
+        mesh.receiveShadow = true;
+        staticGroup.add(mesh);
+        // Teal accent stripe along lower wall
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(w + 0.04, 0.35, d + 0.04), MAT.wallTrim);
+        stripe.position.set(x, y - h / 2 + 1.05, z);
+        staticGroup.add(stripe);
+      }
+
+      function buildHospitalArchitecture() {
+        const wallH = 5.8;
+
+        // Floors for each zone (excluding the ramp segment in Corridor A which we build sloped)
+        const floorSegments = [
+          { x: 0, z: -3, w: 18, d: 22, mat: MAT.floor },        // Start Radiology
+          { x: 0, z: -21, w: 11, d: 14, mat: MAT.floor },       // Corridor A pre-ramp (-14 to -28)
+          { x: 0, z: -59, w: 11, d: 10, mat: MAT.floor },       // Corridor A post-ramp (-54 to -64)
+          { x: 0, z: -84, w: 20, d: 40, mat: MAT.floorAlt },    // OPD
+          { x: 0, z: -124, w: 18, d: 40, mat: MAT.floor },      // ER
+          { x: 0, z: -162, w: 8, d: 36, mat: MAT.floorAlt },    // Corridor B Leg 1
+          { x: 24, z: -176, w: 40, d: 8, mat: MAT.floorAlt },   // Corridor B Leg 2
+          { x: 55, z: -176, w: 22, d: 20, mat: MAT.floor }      // Finish Ward
+        ];
+        floorSegments.forEach(s => {
+          const m = new THREE.Mesh(new THREE.BoxGeometry(s.w, 0.3, s.d), s.mat);
+          m.position.set(s.x, -0.15, s.z);
+          m.receiveShadow = true;
+          staticGroup.add(m);
+        });
+
+        // Build sloped ramp in Corridor A (-28 to -54)
+        const rampUp = new THREE.Mesh(new THREE.BoxGeometry(11, 0.3, 10.1), MAT.floorAlt);
+        rampUp.position.set(0, 0.4, -33);
+        rampUp.rotation.x = Math.atan2(1.1, 10);
+        rampUp.receiveShadow = true;
+        staticGroup.add(rampUp);
+
+        const rampTop = new THREE.Mesh(new THREE.BoxGeometry(11, 0.3, 6.2), MAT.floorAlt);
+        rampTop.position.set(0, 0.95, -41);
+        rampTop.receiveShadow = true;
+        staticGroup.add(rampTop);
+
+        const rampDown = new THREE.Mesh(new THREE.BoxGeometry(11, 0.3, 10.1), MAT.floorAlt);
+        rampDown.position.set(0, 0.4, -49);
+        rampDown.rotation.x = -Math.atan2(1.1, 10);
+        rampDown.receiveShadow = true;
+        staticGroup.add(rampDown);
+
+        // Ramp warning yellow side strips
+        [-4.9, 4.9].forEach(rx => {
+          const strip = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.08, 10.0), MAT.warnYellow);
+          strip.position.set(rx, 0.6, -33);
+          strip.rotation.x = Math.atan2(1.1, 10);
+          staticGroup.add(strip);
+        });
+
+        // Walls for START (Radiology: x[-9,9], z[-14,8])
+        addWall(0, wallH / 2, 8.2, 18.4, wallH, 0.4);
+        addWall(-9.2, wallH / 2, -3, 0.4, wallH, 22.4);
+        addWall(9.2, wallH / 2, -3, 0.4, wallH, 22.4);
+        addWall(-7.35, wallH / 2, -14, 3.7, wallH, 0.4);
+        addWall(7.35, wallH / 2, -14, 3.7, wallH, 0.4);
+
+        // Walls for Corridor A (x[-5.5,5.5], z[-64,-14])
+        addWall(-5.7, wallH / 2 + 0.4, -39, 0.4, wallH + 0.8, 50);
+        addWall(5.7, wallH / 2 + 0.4, -39, 0.4, wallH + 0.8, 50);
+
+        // Walls for OPD (x[-10,10], z[-104,-64])
+        addWall(-7.85, wallH / 2, -64, 4.5, wallH, 0.4);
+        addWall(7.85, wallH / 2, -64, 4.5, wallH, 0.4);
+        addWall(-10.2, wallH / 2, -84, 0.4, wallH, 40.4);
+        addWall(10.2, wallH / 2, -84, 0.4, wallH, 40.4);
+
+        // Walls for ER (x[-9,9], z[-144,-104])
+        addWall(-9.2, wallH / 2, -124, 0.4, wallH, 40.4);
+        addWall(9.2, wallH / 2, -124, 0.4, wallH, 40.4);
+        addWall(-6.6, wallH / 2, -144, 5.2, wallH, 0.4);
+        addWall(6.6, wallH / 2, -144, 5.2, wallH, 0.4);
+
+        // ER Red/Yellow floor stripes
+        for (let z = -108; z >= -140; z -= 8) {
+          const s1 = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.03, 4), MAT.erRed);
+          s1.position.set(-8.4, 0.02, z);
+          staticGroup.add(s1);
+          const s2 = s1.clone();
+          s2.position.x = 8.4;
+          staticGroup.add(s2);
+        }
+
+        // Walls for Corridor B Leg 1 (x[-4,4], z[-180,-144])
+        addWall(-4.2, wallH / 2, -162, 0.4, wallH, 36.4);
+        addWall(4.2, wallH / 2, -158, 0.4, wallH, 28.4); // stops at z=-172 for right turn
+        addWall(0, wallH / 2, -180.2, 8.8, wallH, 0.4);   // dead-end corner wall
+
+        // Walls for Corridor B Leg 2 (x[4,44], z[-180,-172])
+        addWall(24, wallH / 2, -171.8, 40, wallH, 0.4);
+        addWall(24, wallH / 2, -180.2, 40, wallH, 0.4);
+
+        // Walls for FINISH Ward (x[44,66], z[-186,-166])
+        addWall(43.8, wallH / 2, -168.8, 0.4, wallH, 6.2);
+        addWall(43.8, wallH / 2, -183.2, 0.4, wallH, 6.2);
+        addWall(55, wallH / 2, -165.8, 22.4, wallH, 0.4);
+        addWall(55, wallH / 2, -186.2, 22.4, wallH, 0.4);
+        addWall(66.2, wallH / 2, -176, 0.4, wallH, 20.8);
+
+        // Ceiling Light Panels along entire route
+        for (let z = 4; z >= -176; z -= 10) {
+          const fy = getFloorHeight(0, z);
+          const panel = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.14, 4.2), MAT.lightPanel);
+          panel.position.set(0, fy + 5.75, z);
+          staticGroup.add(panel);
+        }
+        for (let x = 10; x <= 60; x += 10) {
+          const panel = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.14, 2.4), MAT.lightPanel);
+          panel.position.set(x, 5.75, -176);
+          staticGroup.add(panel);
+        }
+
+        // Guiding Blue Floor Line + Directional Chevrons
+        for (let z = 3; z >= -175; z -= 2) {
+          const fy = getFloorHeight(0, z);
+          const seg = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.03, 1.85), MAT.guideLine);
+          seg.position.set(0, fy + 0.025, z);
+          staticGroup.add(seg);
+          if (Math.abs(z) % 8 === 0) {
+            const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.85, 3), MAT.guideArrow);
+            arrow.rotation.x = -Math.PI / 2;
+            arrow.position.set(0, fy + 0.05, z - 0.5);
+            staticGroup.add(arrow);
+          }
+        }
+        for (let x = 1; x <= 55; x += 2) {
+          const seg = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.03, 0.28), MAT.guideLine);
+          seg.position.set(x, 0.025, -176);
+          staticGroup.add(seg);
+          if (x % 8 === 1) {
+            const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.85, 3), MAT.guideArrow);
+            arrow.rotation.z = -Math.PI / 2;
+            arrow.position.set(x + 0.5, 0.05, -176);
+            staticGroup.add(arrow);
+          }
+        }
+
+        // Overhead Department Signs
+        addOverheadSign(0, -13.5, 0, 'แผนกรังสี • RADIOLOGY', 'START — มุ่งหน้า Corridor A ↑', '#0f172a', '#22d3ee');
+        addOverheadSign(0, -27, 0, 'ทางลาดขึ้นเนิน • RAMP', 'ระวังความเร็วเมื่อเข็นขึ้นเนิน', '#1e293b', '#facc15');
+        addOverheadSign(0, -63.5, 0, 'แผนกผู้ป่วยนอก • OPD', 'CHECKPOINT 2 — ระวังผู้ป่วยรอตรวจ', '#0f172a', '#14b8a6');
+        addOverheadSign(0, -103.5, 0, 'แผนกฉุกเฉิน • ER', 'CHECKPOINT 3 — เขตเร่งด่วน', '#450a0a', '#ef4444');
+        addOverheadSign(0, -143.5, 0, 'ระเบียงเชื่อมตึก • CORRIDOR B', 'CHECKPOINT 4 — ทางแคบ & ประตูอัตโนมัติ', '#0f172a', '#facc15');
+        addOverheadSign(0, -179.6, 0, 'เลี้ยวขวา → WARD', 'โค้งหักศอกไปหอผู้ป่วยใน', '#0f172a', '#22d3ee');
+        addOverheadSign(44.2, -176, -Math.PI / 2, 'หอผู้ป่วยใน • WARD', 'FINISH — เตียงไฟกะพริบสีเขียว', '#052e16', '#22c55e');
+
+        // Radiology Order Desk at START
+        const desk = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.1, 1.4), MAT.wallNavy);
+        desk.position.set(-5.8, 0.55, -2);
+        staticGroup.add(desk);
+        const deskTop = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.12, 1.6), MAT.white);
+        deskTop.position.set(-5.8, 1.15, -2);
+        staticGroup.add(deskTop);
+        const monitor = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.6, 0.08), MAT.guideArrow);
+        monitor.position.set(-5.8, 1.55, -2.2);
+        staticGroup.add(monitor);
+
+        // OPD Waiting Chairs + Seated Cute Patients
+        const buildChairRow = (xPos, startZ, count, faceDir) => {
+          for (let i = 0; i < count; i++) {
+            const cz = startZ - i * 2.2;
+            const seat = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.14, 0.85), MAT.wallTrim);
+            seat.position.set(xPos, 0.48, cz);
+            staticGroup.add(seat);
+            const back = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.65, 0.85), MAT.wallNavy);
+            back.position.set(xPos - faceDir * 0.38, 0.82, cz);
+            staticGroup.add(back);
+            if (i % 2 === 0) {
+              // Seated patient
+              const pColor = [0x38bdf8, 0xf472b6, 0xa78bfa, 0xfbbf24][i % 4];
+              const body = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.24, 0.28, 0.72, 10),
+                new THREE.MeshStandardMaterial({ color: pColor, roughness: 0.6 })
+              );
+              body.position.set(xPos, 0.9, cz);
+              staticGroup.add(body);
+              const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), MAT.skin);
+              head.position.set(xPos, 1.44, cz);
+              staticGroup.add(head);
+            }
+          }
+        };
+        buildChairRow(-8.2, -70, 12, 1);
+        buildChairRow(8.2, -70, 12, -1);
+
+        // Ward Decorative Hospital Beds (non-target bays)
+        const addDecoBed = (bx, bz) => {
+          const g = new THREE.Group();
+          const frame = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.45, 1.15), MAT.metal);
+          frame.position.y = 0.45;
+          g.add(frame);
+          const mattress = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.25, 1.05), MAT.white);
+          mattress.position.y = 0.78;
+          g.add(mattress);
+          const blanket = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.27, 1.06), MAT.scrubBlue);
+          blanket.position.set(0.35, 0.8, 0);
+          g.add(blanket);
+          const headBoard = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.1, 1.15), MAT.wallNavy);
+          headBoard.position.set(-1.1, 0.8, 0);
+          g.add(headBoard);
+          g.position.set(bx, 0, bz);
+          staticGroup.add(g);
+        };
+        addDecoBed(51, -169.5);
+        addDecoBed(58, -169.5);
+        addDecoBed(51, -182.5);
+        addDecoBed(58, -182.5);
+      }
+      buildHospitalArchitecture();
+
+      // =========================================================
+      // 5. TARGET PATIENT BED (FINISH ZONE WITH BLINKING GREEN LIGHT)
+      // =========================================================
+      const targetBedGroup = new THREE.Group();
+      targetBedGroup.position.set(TARGET_BED.x, 0, TARGET_BED.z);
+      scene.add(targetBedGroup);
+
+      // Bed frame, mattress, patient (oriented along Z so portable parks beside it)
+      const tFrame = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.52, 2.5), MAT.metal);
+      tFrame.position.y = 0.46;
+      tFrame.castShadow = true;
+      targetBedGroup.add(tFrame);
+
+      const tMattress = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.24, 2.35), MAT.white);
+      tMattress.position.y = 0.82;
+      targetBedGroup.add(tMattress);
+
+      const tPillow = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.16, 0.42), MAT.white);
+      tPillow.position.set(0, 0.98, -0.82);
+      targetBedGroup.add(tPillow);
+
+      // Cute Patient lying supine on the target bed
+      const patHead = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 14), MAT.skin);
+      patHead.position.set(0, 1.16, -0.78);
+      targetBedGroup.add(patHead);
+
+      const patTorso = new THREE.Mesh(
+        new THREE.BoxGeometry(0.62, 0.28, 0.95),
+        new THREE.MeshStandardMaterial({ color: 0xbae6fd, roughness: 0.65 })
+      );
+      patTorso.position.set(0, 1.06, -0.1);
+      targetBedGroup.add(patTorso);
+
+      const patLegs = new THREE.Mesh(
+        new THREE.BoxGeometry(0.56, 0.24, 0.9),
+        new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.65 })
+      );
+      patLegs.position.set(0, 1.04, 0.72);
+      targetBedGroup.add(patLegs);
+
+      // Glowing green floor ring & blinking beacon pole
+      const targetRing = new THREE.Mesh(
+        new THREE.RingGeometry(2.4, 2.9, 32),
+        new THREE.MeshBasicMaterial({ color: 0x22c55e, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })
+      );
+      targetRing.rotation.x = -Math.PI / 2;
+      targetRing.position.y = 0.04;
+      targetBedGroup.add(targetRing);
+
+      const beaconPole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.6, 8), MAT.metal);
+      beaconPole.position.set(1.0, 1.3, -1.1);
+      targetBedGroup.add(beaconPole);
+
+      const beaconOrb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.24, 14, 14),
+        new THREE.MeshBasicMaterial({ color: 0x22c55e })
+      );
+      beaconOrb.position.set(1.0, 2.7, -1.1);
+      targetBedGroup.add(beaconOrb);
+
+      const beaconLight = new THREE.PointLight(0x22c55e, 1.4, 14);
+      beaconLight.position.set(1.0, 2.7, -1.1);
+      targetBedGroup.add(beaconLight);
+
+      // 3D X-Ray Collimation Crosshair & Tube Arm for Ward Imaging Mode
+      const xrayBeamGroup = new THREE.Group();
+      xrayBeamGroup.visible = false;
+      targetBedGroup.add(xrayBeamGroup);
+
+      const beamCone = new THREE.Mesh(
+        new THREE.ConeGeometry(0.48, 1.15, 4),
+        new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.25, side: THREE.DoubleSide })
+      );
+      beamCone.rotation.y = Math.PI / 4;
+      beamCone.position.set(0, 1.65, 0);
+      xrayBeamGroup.add(beamCone);
+
+      const crosshairMesh = new THREE.Mesh(
+        new THREE.RingGeometry(0.18, 0.24, 24),
+        new THREE.MeshBasicMaterial({ color: 0x22d3ee, side: THREE.DoubleSide })
+      );
+      crosshairMesh.rotation.x = -Math.PI / 2;
+      crosshairMesh.position.set(0, 1.24, 0);
+      xrayBeamGroup.add(crosshairMesh);
+
+      const wardTubeHead = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.32, 0.45), MAT.wallNavy);
+      wardTubeHead.position.set(0, 2.25, 0);
+      xrayBeamGroup.add(wardTubeHead);
+
+      // Target anatomy indicator ring on patient (subtle green guide)
+      const targetAnatRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.12, 0.16, 20),
+        new THREE.MeshBasicMaterial({ color: 0x4ade80, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+      );
+      targetAnatRing.rotation.x = -Math.PI / 2;
+      targetAnatRing.position.set(0, 1.23, -0.15);
+      targetAnatRing.visible = false;
+      targetBedGroup.add(targetAnatRing);
+
+      // =========================================================
+      // 6. MAIN CHARACTER (RADIOLOGIC TECHNOLOGIST + PORTABLE X-RAY)
+      // =========================================================
+      const playerGroup = new THREE.Group();
+      scene.add(playerGroup);
+
+      const wheelMeshes = [];
+      let techLeftLeg, techRightLeg;
+      let screenMat;
+
+      function makeScreenTexture(kvp = 90, mas = 3.2) {
+        const c = document.createElement('canvas');
+        c.width = 256; c.height = 128;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#041221';
+        ctx.fillRect(0, 0, 256, 128);
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 5;
+        ctx.strokeRect(4, 4, 248, 120);
+        ctx.fillStyle = '#22d3ee';
+        ctx.font = 'bold 28px Inter, sans-serif';
+        ctx.fillText(`kVp: ${kvp}`, 20, 52);
+        ctx.fillStyle = '#4ade80';
+        ctx.fillText(`mAs: ${mas}`, 20, 96);
+        return new THREE.CanvasTexture(c);
+      }
+
+      function buildPlayerAndMachine() {
+        // --- PORTABLE X-RAY MACHINE (in front, around z = -0.65) ---
+        const mach = new THREE.Group();
+        mach.position.set(0, 0, -0.68);
+        playerGroup.add(mach);
+
+        // Mobile base chassis
+        const base = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.52, 1.15), MAT.white);
+        base.position.y = 0.44;
+        base.castShadow = true;
+        mach.add(base);
+
+        // Teal & Navy bumper trim
+        const bumper = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.16, 1.22), MAT.wallTrim);
+        bumper.position.y = 0.25;
+        mach.add(bumper);
+
+        // 4 Rotating Wheels
+        const wheelGeo = new THREE.CylinderGeometry(0.17, 0.17, 0.12, 14);
+        wheelGeo.rotateZ(Math.PI / 2);
+        [[-0.48, -0.4], [0.48, -0.4], [-0.48, 0.4], [0.48, 0.4]].forEach(([wx, wz]) => {
+          const w = new THREE.Mesh(wheelGeo, MAT.darkMetal);
+          w.position.set(wx, 0.17, wz);
+          const hub = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, 0.05), MAT.guideArrow);
+          w.add(hub);
+          mach.add(w);
+          wheelMeshes.push(w);
+        });
+
+        // Vertical Mast / Column
+        const mast = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.65, 0.24), MAT.metal);
+        mast.position.set(0, 1.48, -0.25);
+        mast.castShadow = true;
+        mach.add(mast);
+
+        // Articulated Extending Arm
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.92), MAT.metal);
+        arm.position.set(0, 2.05, -0.65);
+        mach.add(arm);
+
+        // X-Ray Tube Head & Collimator
+        const tube = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.34, 0.42), MAT.wallNavy);
+        tube.position.set(0, 1.92, -1.06);
+        tube.castShadow = true;
+        mach.add(tube);
+
+        const coll = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, 0.28), MAT.warnYellow);
+        coll.position.set(0, 1.68, -1.06);
+        mach.add(coll);
+
+        // Control Panel & Live kVp/mAs Screen
+        const consoleBox = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.28, 0.42), MAT.wallNavy);
+        consoleBox.position.set(0, 0.95, 0.25);
+        consoleBox.rotation.x = 0.4;
+        mach.add(consoleBox);
+
+        screenMat = new THREE.MeshBasicMaterial({ map: makeScreenTexture(90, 3.2) });
+        const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.32), screenMat);
+        screen.position.set(0, 1.11, 0.28);
+        screen.rotation.x = -Math.PI / 2 + 0.4;
+        mach.add(screen);
+
+        // Push Handlebar
+        const handleBar = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.82, 10), MAT.darkMetal);
+        handleBar.rotation.z = Math.PI / 2;
+        handleBar.position.set(0, 1.08, 0.56);
+        mach.add(handleBar);
+
+        // --- RADIOLOGIC TECHNOLOGIST CHARACTER (behind handle, z = +0.42) ---
+        const tech = new THREE.Group();
+        tech.position.set(0, 0, 0.42);
+        playerGroup.add(tech);
+
+        // Legs (animated)
+        const legGeo = new THREE.CylinderGeometry(0.11, 0.095, 0.65, 10);
+        techLeftLeg = new THREE.Mesh(legGeo, MAT.scrubTeal);
+        techLeftLeg.position.set(-0.16, 0.33, 0);
+        tech.add(techLeftLeg);
+
+        techRightLeg = new THREE.Mesh(legGeo, MAT.scrubTeal);
+        techRightLeg.position.set(0.16, 0.33, 0);
+        tech.add(techRightLeg);
+
+        // Torso (Scrubs)
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.68, 0.32), MAT.scrubTeal);
+        torso.position.set(0, 0.98, 0);
+        torso.castShadow = true;
+        tech.add(torso);
+
+        // Lead Apron (Navy Blue over front & back of torso)
+        const apronFront = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.72, 0.36), MAT.apronNavy);
+        apronFront.position.set(0, 0.94, 0);
+        tech.add(apronFront);
+
+        // Apron Teal Trim
+        const apronTrim = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.07, 0.38), MAT.wallTrim);
+        apronTrim.position.set(0, 0.62, 0);
+        tech.add(apronTrim);
+
+        // Name Badge on chest
+        const badge = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.16, 0.03), MAT.white);
+        badge.position.set(0.15, 1.12, -0.19);
+        tech.add(badge);
+
+        // Arms reaching forward to push handle
+        const armGeo = new THREE.CylinderGeometry(0.08, 0.075, 0.58, 10);
+        armGeo.rotateX(Math.PI / 2 - 0.25);
+        [-0.33, 0.33].forEach(ax => {
+          const a = new THREE.Mesh(armGeo, MAT.scrubTeal);
+          a.position.set(ax, 1.1, -0.26);
+          tech.add(a);
+        });
+
+        // Cute Rounded Head
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), MAT.skin);
+        head.position.set(0, 1.56, 0);
+        head.castShadow = true;
+        tech.add(head);
+
+        // Hair cap
+        const hair = new THREE.Mesh(
+          new THREE.SphereGeometry(0.25, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.56),
+          new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 })
+        );
+        hair.position.set(0, 1.58, 0.02);
+        tech.add(hair);
+
+        // Medical Face Mask
+        const mask = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.14, 0.12), new THREE.MeshStandardMaterial({ color: 0xa5f3fc }));
+        mask.position.set(0, 1.49, -0.2);
+        tech.add(mask);
+      }
+      buildPlayerAndMachine();
+
+      // =========================================================
+      // 7. DYNAMIC ENTITIES: OBSTACLES, NPCs, DOORS, WET FLOORS, ITEMS
+      // =========================================================
+      const dynamicGroup = new THREE.Group();
+      scene.add(dynamicGroup);
+
+      let npcs = [];
+      let staticObstacles = [];
+      let wetFloors = [];
+      let autoDoors = [];
+      let items = [];
+      let particles = [];
+
+      function clearDynamic() {
+        while (dynamicGroup.children.length > 0) {
+          dynamicGroup.remove(dynamicGroup.children[0]);
+        }
+        npcs = [];
+        staticObstacles = [];
+        wetFloors = [];
+        autoDoors = [];
+        items = [];
+        particles = [];
+      }
+
+      // Build cute 3D NPC (patient, relative, kid, nurse+cart)
+      function spawnNPC(cfg) {
+        const g = new THREE.Group();
+        const scale = cfg.type === 'kid' ? 0.68 : 1.0;
+        const shirtColors = {
+          patient: 0x7dd3fc,
+          relative: 0xf472b6,
+          kid: 0xfbbf24,
+          nurse: 0xffffff
+        };
+        const bodyMat = new THREE.MeshStandardMaterial({ color: shirtColors[cfg.type] || 0x94a3b8, roughness: 0.55 });
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.22 * scale, 0.27 * scale, 0.9 * scale, 10), bodyMat);
+        body.position.y = 0.75 * scale;
+        body.castShadow = true;
+        g.add(body);
+
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.22 * scale, 12, 12), MAT.skin);
+        head.position.y = 1.4 * scale;
+        g.add(head);
+
+        let radius = 0.65 * scale;
+
+        if (cfg.type === 'nurse') {
+          // Medicine cart in front of nurse
+          const cart = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.85, 0.95), MAT.white);
+          cart.position.set(0, 0.48, 0.78);
+          g.add(cart);
+          const trim = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.14, 0.98), MAT.erRed);
+          trim.position.set(0, 0.82, 0.78);
+          g.add(trim);
+          radius = 1.05;
+        } else if (cfg.type === 'fast_cart') {
+          // Fast oncoming linen/stretcher cart in narrow Corridor B
+          g.remove(body); g.remove(head);
+          const cart = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.85, 1.65), MAT.warnYellow);
+          cart.position.y = 0.52;
+          cart.castShadow = true;
+          g.add(cart);
+          const top = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.3, 1.5), MAT.white);
+          top.position.y = 1.05;
+          g.add(top);
+          radius = 1.1;
+        }
+
+        const fy = getFloorHeight(cfg.x, cfg.z);
+        g.position.set(cfg.x, fy, cfg.z);
+        dynamicGroup.add(g);
+
+        npcs.push({
+          mesh: g,
+          type: cfg.type,
+          x: cfg.x,
+          z: cfg.z,
+          startX: cfg.x,
+          startZ: cfg.z,
+          endX: cfg.endX,
+          endZ: cfg.endZ,
+          speed: cfg.speed,
+          dir: 1,
+          pauseTimer: 0,
+          stopChance: cfg.stopChance || 0.004,
+          radius
+        });
+      }
+
+      // Static obstacle prop (wheelchair, stretcher, food cart, linen cart)
+      function spawnStaticProp(type, x, z, rotY = 0) {
+        const g = new THREE.Group();
+        let radius = 0.95;
+        if (type === 'stretcher') {
+          const bed = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.55, 2.2), MAT.metal);
+          bed.position.y = 0.45;
+          g.add(bed);
+          const mat = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.22, 2.05), MAT.white);
+          mat.position.y = 0.82;
+          g.add(mat);
+          radius = 1.15;
+        } else if (type === 'wheelchair') {
+          const seat = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.45, 0.75), MAT.wallNavy);
+          seat.position.y = 0.45;
+          g.add(seat);
+          const back = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.55, 0.12), MAT.wallNavy);
+          back.position.set(0, 0.85, -0.32);
+          g.add(back);
+          radius = 0.8;
+        } else {
+          // Food / Linen cart
+          const cCol = type === 'food' ? 0x38bdf8 : 0xa78bfa;
+          const box = new THREE.Mesh(
+            new THREE.BoxGeometry(0.95, 1.05, 1.25),
+            new THREE.MeshStandardMaterial({ color: cCol, roughness: 0.45 })
+          );
+          box.position.y = 0.58;
+          g.add(box);
+          radius = 0.95;
+        }
+        g.position.set(x, getFloorHeight(x, z), z);
+        g.rotation.y = rotY;
+        dynamicGroup.add(g);
+        staticObstacles.push({ x, z, radius });
+      }
+
+      // Wet Floor Sign + Puddle
+      function spawnWetFloor(x, z) {
+        const g = new THREE.Group();
+        const puddle = new THREE.Mesh(
+          new THREE.CircleGeometry(1.35, 18),
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55, roughness: 0.08, metalness: 0.4 })
+        );
+        puddle.rotation.x = -Math.PI / 2;
+        puddle.position.y = 0.03;
+        g.add(puddle);
+
+        const sign = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.78, 4), MAT.warnYellow);
+        sign.position.set(0.65, 0.4, 0);
+        g.add(sign);
+
+        g.position.set(x, getFloorHeight(x, z), z);
+        dynamicGroup.add(g);
+        wetFloors.push({ x, z, radius: 1.45 });
+      }
+
+      // Automatic Sliding Doors (Corridor B)
+      function spawnAutoDoor(x, z, axis, phaseOffset, cycleSec) {
+        const g = new THREE.Group();
+        g.position.set(x, getFloorHeight(x, z), z);
+        if (axis === 'x') g.rotation.y = Math.PI / 2;
+
+        const leftLeaf = new THREE.Mesh(new THREE.BoxGeometry(3.8, 3.8, 0.22), MAT.glass);
+        leftLeaf.position.set(-1.9, 1.9, 0);
+        g.add(leftLeaf);
+
+        const rightLeaf = new THREE.Mesh(new THREE.BoxGeometry(3.8, 3.8, 0.22), MAT.glass);
+        rightLeaf.position.set(1.9, 1.9, 0);
+        g.add(rightLeaf);
+
+        const frameTop = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.45, 0.45), MAT.wallNavy);
+        frameTop.position.set(0, 4.0, 0);
+        g.add(frameTop);
+
+        const statusMat = new THREE.MeshBasicMaterial({ color: 0x22c55e });
+        const statusLamp = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.22, 0.52), statusMat);
+        statusLamp.position.set(0, 4.0, 0);
+        g.add(statusLamp);
+
+        dynamicGroup.add(g);
+        autoDoors.push({
+          x, z, axis, leftLeaf, rightLeaf, statusMat,
+          phase: phaseOffset, cycle: cycleSec, openAmount: 1
+        });
+      }
+
+      // Collectible Items
+      const ITEM_DEFS = {
+        battery:  { label: '🔋 แบต +100 / +20%', color: 0x22c55e, score: 100 },
+        detector: { label: '🎞️ Detector +150', color: 0x22d3ee, score: 150 },
+        apron:    { label: '🛡️ เสื้อตะกั่ว +80 (เกราะ)', color: 0x3b82f6, score: 80 },
+        gloves:   { label: '🧤 ถุงมือยาง +50', color: 0xa855f7, score: 50 },
+        coffee:   { label: '☕ กาแฟ +60 (วิ่งเร็ว 5 วิ)', color: 0xf97316, score: 60 },
+        coin:     { label: '⭐ เหรียญทอง +30', color: 0xfacc15, score: 30 },
+        time:     { label: '⏳ เวลาเพิ่ม +5 วิ', color: 0xf43f5e, score: 40 }
+      };
+
+      function spawnItem(type, x, z) {
+        const def = ITEM_DEFS[type];
+        const g = new THREE.Group();
+        const mat = new THREE.MeshStandardMaterial({
+          color: def.color, emissive: def.color, emissiveIntensity: 0.45, roughness: 0.25, metalness: 0.3
+        });
+
+        let mesh;
+        if (type === 'coin') {
+          mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.1, 16), mat);
+          mesh.rotation.x = Math.PI / 2;
+        } else if (type === 'battery') {
+          mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.55, 12), mat);
+        } else if (type === 'detector') {
+          mesh = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.1), mat);
+        } else if (type === 'time') {
+          mesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.34), mat);
+        } else {
+          mesh = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 0.45), mat);
+        }
+        mesh.position.y = 0.85;
+        g.add(mesh);
+
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(0.45, 0.62, 18),
+          new THREE.MeshBasicMaterial({ color: def.color, side: THREE.DoubleSide, transparent: true, opacity: 0.65 })
+        );
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.y = 0.05;
+        g.add(ring);
+
+        g.position.set(x, getFloorHeight(x, z), z);
+        dynamicGroup.add(g);
+        items.push({ type, x, z, mesh: g, spinMesh: mesh, collected: false });
+      }
+
+      function spawnPickupBurst(x, y, z, colorHex) {
+        for (let i = 0; i < 8; i++) {
+          const p = new THREE.Mesh(
+            new THREE.SphereGeometry(0.09, 6, 6),
+            new THREE.MeshBasicMaterial({ color: colorHex })
+          );
+          p.position.set(x, y + 0.8, z);
+          dynamicGroup.add(p);
+          const ang = (i / 8) * Math.PI * 2;
+          particles.push({
+            mesh: p,
+            vx: Math.cos(ang) * 2.5,
+            vy: 2.2 + Math.random() * 1.6,
+            vz: Math.sin(ang) * 2.5,
+            life: 0.55
+          });
+        }
+      }
+
+      function populateLevelEntities(levelNum) {
+        clearDynamic();
+        const cfg = LEVELS[levelNum];
+        const sm = cfg.speedMult;
+
+        // --- Corridor A NPCs & Obstacles ---
+        spawnNPC({ type: 'patient', x: -2.4, z: -20, endX: -2.4, endZ: -56, speed: 1.7 * sm, stopChance: 0.005 });
+        spawnNPC({ type: 'relative', x: 2.6, z: -52, endX: 2.6, endZ: -18, speed: 2.1 * sm, stopChance: 0.008 });
+        spawnNPC({ type: 'kid', x: -4.2, z: -36, endX: 4.2, endZ: -36, speed: 3.4 * sm, stopChance: 0.002 });
+        if (levelNum >= 2) {
+          spawnNPC({ type: 'nurse', x: 1.2, z: -24, endX: 1.2, endZ: -60, speed: 2.6 * sm, stopChance: 0.003 });
+        }
+        spawnWetFloor(2.0, -45);
+        spawnStaticProp('wheelchair', -3.8, -26, 0.4);
+
+        // --- OPD NPCs & Obstacles ---
+        spawnNPC({ type: 'patient', x: -3.5, z: -72, endX: 3.5, endZ: -72, speed: 1.8 * sm, stopChance: 0.009 });
+        spawnNPC({ type: 'relative', x: 4.0, z: -84, endX: -4.0, endZ: -84, speed: 2.2 * sm, stopChance: 0.01 });
+        spawnNPC({ type: 'kid', x: -5.5, z: -94, endX: 5.5, endZ: -94, speed: 3.8 * sm, stopChance: 0.002 });
+        spawnNPC({ type: 'nurse', x: -2.2, z: -70, endX: -2.2, endZ: -98, speed: 2.5 * sm });
+        if (levelNum >= 2) {
+          spawnNPC({ type: 'patient', x: 3.0, z: -98, endX: 3.0, endZ: -68, speed: 2.0 * sm, stopChance: 0.008 });
+        }
+        if (levelNum >= 3) {
+          spawnNPC({ type: 'kid', x: 5.5, z: -78, endX: -5.5, endZ: -78, speed: 4.3 * sm });
+        }
+        spawnStaticProp('wheelchair', 4.5, -76, -0.6);
+        spawnStaticProp('food', -4.8, -88, 0.2);
+        spawnWetFloor(-1.5, -96);
+
+        // --- ER NPCs & Obstacles ---
+        spawnNPC({ type: 'nurse', x: -3.8, z: -110, endX: -3.8, endZ: -138, speed: 3.4 * sm });
+        spawnNPC({ type: 'nurse', x: 3.6, z: -138, endX: 3.6, endZ: -110, speed: 3.6 * sm });
+        spawnNPC({ type: 'relative', x: -5.5, z: -124, endX: 5.5, endZ: -124, speed: 2.8 * sm, stopChance: 0.006 });
+        if (levelNum >= 2) {
+          spawnNPC({ type: 'kid', x: 6.0, z: -116, endX: -6.0, endZ: -116, speed: 4.0 * sm });
+        }
+        if (levelNum >= 3) {
+          spawnNPC({ type: 'nurse', x: 0.5, z: -134, endX: 0.5, endZ: -108, speed: 4.2 * sm });
+        }
+        spawnStaticProp('stretcher', -5.8, -114, 0.1);
+        spawnStaticProp('stretcher', 5.8, -130, -0.15);
+        spawnStaticProp('linen', 4.8, -118, 0.5);
+        spawnWetFloor(1.8, -128);
+
+        // --- Corridor B (Narrow, Automatic Doors, Fast Oncoming Cart) ---
+        spawnAutoDoor(0, -156, 'z', 0, cfg.doorCycle);
+        spawnAutoDoor(24, -176, 'x', cfg.doorCycle * 0.45, cfg.doorCycle);
+        spawnNPC({ type: 'fast_cart', x: 40, z: -174.2, endX: 7, endZ: -174.2, speed: 5.4 * sm, stopChance: 0 });
+        if (levelNum >= 2) {
+          spawnNPC({ type: 'fast_cart', x: 10, z: -177.8, endX: 41, endZ: -177.8, speed: 5.0 * sm, stopChance: 0 });
+        }
+        spawnWetFloor(14, -176);
+
+        // --- Collectible Items scattered across all zones ---
+        const itemList = [
+          ['detector', 2.8, -6],
+          ['coin', 0, -20],
+          ['battery', -2.5, -34],
+          ['coffee', 2.2, -48],
+          ['coin', -1.8, -58],
+          ['apron', -4.2, -74],
+          ['gloves', 3.6, -82],
+          ['time', 0, -90],
+          ['coin', 4.2, -98],
+          ['battery', -3.0, -112],
+          ['detector', 2.6, -120],
+          ['coffee', -2.5, -132],
+          ['gloves', 0, -140],
+          ['coin', -1.8, -150],
+          ['time', 1.6, -166],
+          ['apron', 10, -177.5],
+          ['battery', 32, -174.5],
+          ['coin', 48, -176]
+        ];
+        itemList.forEach(([type, ix, iz]) => spawnItem(type, ix, iz));
+      }
+
+      // =========================================================
+      // 8. GAME STATE & CONTROLS
+      // =========================================================
+      const state = {
+        mode: 'menu', // 'menu' | 'play' | 'xray' | 'summary'
+        level: 1,
+        score: 0,
+        distanceScore: 0,
+        itemScore: 0,
+        bonusScore: 0,
+        xrayScore: 0,
+        timeLeft: 90,
+        timeTotal: 90,
+        battery: 100,
+        hearts: 3,
+        shield: false,
+        collisions: 0,
+        cpCollisions: 0,
+        currentCP: 0,
+        itemsCollected: 0,
+        detectors: 0,
+        slipTimer: 0,
+        boostTimer: 0,
+        invulnTimer: 0,
+        shakeTimer: 0,
+        doorMsgTimer: 0,
+        minDistReached: 238,
+
+        // Player kinematics
+        px: 0, pz: 0, yaw: 0, speed: 0, wheelAngle: 0, walkPhase: 0,
+
+        // Ward X-ray state
+        activeCase: null,
+        tubeX: 0.45,
+        tubeZ: -0.55,
+        xrayAttempts: 3,
+        xrayDone: false
+      };
+
+      const keys = {};
+      const touchInput = { x: 0, y: 0, brake: false, sprint: false };
+
+      window.addEventListener('keydown', (e) => {
+        const k = e.key.toLowerCase();
+        keys[k] = true;
+        if (k === 'm' && state.mode === 'play') {
+          toggleFullMap();
+        }
+        if (k === 'e' && state.mode === 'play') {
+          handleActionKey();
+        }
+        if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) {
+          if (state.mode === 'play' || state.mode === 'xray') e.preventDefault();
+        }
+      });
+      window.addEventListener('keyup', (e) => {
+        keys[e.key.toLowerCase()] = false;
+      });
+
+      // Mobile Joystick & Buttons
+      const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+      const joyZone = document.getElementById('joystick-zone');
+      const joyKnob = document.getElementById('joystick-knob');
+      let joyActive = false, joyCenter = { x: 0, y: 0 };
+
+      joyZone.addEventListener('pointerdown', (e) => {
+        joyActive = true;
+        const rect = joyZone.getBoundingClientRect();
+        joyCenter = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+        updateJoy(e.clientX, e.clientY);
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (joyActive) updateJoy(e.clientX, e.clientY);
+      });
+      window.addEventListener('pointerup', () => {
+        if (!joyActive) return;
+        joyActive = false;
+        touchInput.x = 0; touchInput.y = 0;
+        joyKnob.style.transform = 'translate(0px, 0px)';
+      });
+      function updateJoy(cx, cy) {
+        const dx = cx - joyCenter.x;
+        const dy = cy - joyCenter.y;
+        const maxR = 42;
+        const dist = Math.hypot(dx, dy);
+        const cl = Math.min(dist, maxR);
+        const ang = Math.atan2(dy, dx);
+        const nx = Math.cos(ang) * cl;
+        const ny = Math.sin(ang) * cl;
+        joyKnob.style.transform = `translate(${nx}px, ${ny}px)`;
+        touchInput.x = nx / maxR;
+        touchInput.y = -ny / maxR;
+      }
+
+      const bindHoldBtn = (id, prop) => {
+        const el = document.getElementById(id);
+        el.addEventListener('pointerdown', () => { touchInput[prop] = true; });
+        el.addEventListener('pointerup', () => { touchInput[prop] = false; });
+        el.addEventListener('pointerleave', () => { touchInput[prop] = false; });
+      };
+      bindHoldBtn('touch-brake', 'brake');
+      bindHoldBtn('touch-sprint', 'sprint');
+      document.getElementById('touch-action').addEventListener('pointerdown', () => handleActionKey());
+
+      // Floating Score Popup
+      const floatLayer = document.getElementById('float-layer');
+      function showFloat(text, color = '#22d3ee') {
+        const el = document.createElement('div');
+        el.className = 'float-text';
+        el.style.color = color;
+        el.textContent = text;
+        floatLayer.appendChild(el);
+        setTimeout(() => el.remove(), 1150);
+      }
+
+      function flashScreen(color, opacity = 0.5) {
+        const f = document.getElementById('flash-overlay');
+        f.style.background = color;
+        f.style.opacity = opacity;
+        setTimeout(() => { f.style.opacity = 0; }, 140);
+      }
+
+      // =========================================================
+      // 9. GAMEPLAY ACTIONS: START, COLLECT, COLLISION, CHECKPOINTS
+      // =========================================================
+      function startGame(levelNum) {
+        AudioFX.init();
+        state.level = levelNum;
+        const cfg = LEVELS[levelNum];
+        state.mode = 'play';
+        state.score = 0;
+        state.distanceScore = 0;
+        state.itemScore = 0;
+        state.bonusScore = 0;
+        state.xrayScore = 0;
+        state.timeLeft = cfg.time;
+        state.timeTotal = cfg.time;
+        state.battery = 100;
+        state.hearts = 3;
+        state.shield = false;
+        state.collisions = 0;
+        state.cpCollisions = 0;
+        state.currentCP = 0;
+        state.itemsCollected = 0;
+        state.detectors = 0;
+        state.slipTimer = 0;
+        state.boostTimer = 0;
+        state.invulnTimer = 0;
+        state.shakeTimer = 0;
+        state.minDistReached = getRemainingDistance(0, 0);
+
+        state.px = 0; state.pz = 0; state.yaw = 0; state.speed = 0;
+        playerGroup.position.set(0, 0, 0);
+        playerGroup.rotation.set(0, 0, 0);
+        camera.position.set(0, 3.1, 4.8);
+        camera.lookAt(0, 1.35, -4.5);
+        populateLevelEntities(levelNum);
+
+        document.getElementById('start-modal').classList.remove('open');
+        document.getElementById('summary-modal').classList.remove('open');
+        document.getElementById('map-modal').classList.remove('open');
+        document.getElementById('xray-ui').classList.remove('open');
+        document.getElementById('hud').style.display = 'block';
+        document.getElementById('touch-controls').style.display = isTouchDevice ? 'block' : 'none';
+
+        xrayBeamGroup.visible = false;
+        targetAnatRing.visible = false;
+        playerGroup.visible = true;
+        AudioFX.checkpoint();
+        showFloat(`เริ่มภารกิจ! ${cfg.name}`, '#22d3ee');
+      }
+
+      function collectItem(it) {
+        if (it.collected) return;
+        it.collected = true;
+        it.mesh.visible = false;
+        const def = ITEM_DEFS[it.type];
+        state.itemsCollected++;
+        state.itemScore += def.score;
+        state.score += def.score;
+
+        if (it.type === 'battery') {
+          state.battery = Math.min(100, state.battery + 20);
+        } else if (it.type === 'detector') {
+          state.detectors++;
+        } else if (it.type === 'apron') {
+          state.shield = true;
+        } else if (it.type === 'coffee') {
+          state.boostTimer = 5.0;
+        } else if (it.type === 'time') {
+          state.timeLeft += 5;
+        }
+
+        AudioFX.pickup();
+        spawnPickupBurst(it.x, getFloorHeight(it.x, it.z), it.z, def.color);
+        showFloat(def.label, '#' + def.color.toString(16).padStart(6, '0'));
+      }
+
+      function handleActionKey() {
+        if (state.mode !== 'play') return;
+        // Check if near target bed -> enter X-Ray mode
+        const dBed = Math.hypot(state.px - TARGET_BED.x, state.pz - TARGET_BED.z);
+        if (dBed <= 5.5) {
+          enterXrayMode();
+          return;
+        }
+        // Otherwise collect any item within wider 3.2m radius
+        let grabbed = false;
+        for (const it of items) {
+          if (!it.collected && Math.hypot(state.px - it.x, state.pz - it.z) <= 3.2) {
+            collectItem(it);
+            grabbed = true;
+          }
+        }
+        if (!grabbed && state.pz > -8 && Math.hypot(state.px - (-5.8), state.pz - (-2)) < 5) {
+          AudioFX.checkpoint();
+          showFloat('📋 รับใบสั่งเอกซเรย์เรียบร้อย! มุ่งหน้า Ward', '#4ade80');
+        }
+      }
+
+      function triggerCollision(reason) {
+        if (state.invulnTimer > 0) return;
+        state.invulnTimer = 1.5;
+
+        if (state.shield) {
+          state.shield = false;
+          AudioFX.shield();
+          flashScreen('rgba(34,211,238,0.45)', 0.4);
+          showFloat('🛡️ เสื้อตะกั่วป้องกันการชน!', '#22d3ee');
+          return;
+        }
+
+        state.collisions++;
+        state.cpCollisions++;
+        state.score = Math.max(0, state.score - 50);
+        state.timeLeft = Math.max(0, state.timeLeft - 3);
+        state.hearts--;
+        state.shakeTimer = 0.45;
+        state.speed = -2.8;
+
+        AudioFX.hit();
+        flashScreen('rgba(239,68,68,0.55)', 0.45);
+        showFloat(`💥 ชน${reason}! -50 คะแนน (-3 วิ)`, '#f87171');
+
+        if (state.hearts <= 0) {
+          // Respawn at current checkpoint
+          const cp = CHECKPOINTS[state.currentCP];
+          state.px = cp.x;
+          state.pz = cp.z;
+          state.yaw = cp.yaw;
+          state.speed = 0;
+          state.hearts = 3;
+          state.cpCollisions = 0;
+          showFloat(`🔄 หัวใจหมด! เริ่มใหม่ที่ ${cp.name}`, '#facc15');
+        }
+      }
+
+      function checkCheckpoints() {
+        const nextCP = state.currentCP + 1;
+        if (nextCP >= CHECKPOINTS.length) return;
+        const cp = CHECKPOINTS[nextCP];
+        if (state.pz <= cp.z + 2) {
+          if (state.cpCollisions === 0) {
+            state.bonusScore += 200;
+            state.score += 200;
+            showFloat(`✨ No Collision Bonus! +200 (${cp.name})`, '#4ade80');
+          } else {
+            showFloat(`🚩 ผ่าน ${cp.name}`, '#22d3ee');
+          }
+          state.currentCP = nextCP;
+          state.cpCollisions = 0;
+          AudioFX.checkpoint();
+        }
+      }
+
+      // =========================================================
+      // 10. WARD X-RAY IMAGING MODE (REQUIREMENT 7)
+      // =========================================================
+      function enterXrayMode() {
+        state.mode = 'xray';
+        state.speed = 0;
+        document.getElementById('hud').style.display = 'none';
+        document.getElementById('touch-controls').style.display = 'none';
+        document.getElementById('map-modal').classList.remove('open');
+
+        // Park player + portable beside the target bed
+        playerGroup.position.set(TARGET_BED.x - 1.9, 0, TARGET_BED.z);
+        playerGroup.rotation.y = -Math.PI / 2;
+
+        // Pick random clinical case
+        const c = XRAY_CASES[Math.floor(Math.random() * XRAY_CASES.length)];
+        state.activeCase = c;
+        state.xrayAttempts = 3;
+        state.xrayDone = false;
+        state.tubeX = (Math.random() > 0.5 ? 0.42 : -0.42);
+        state.tubeZ = (Math.random() > 0.5 ? -0.55 : 0.55);
+
+        xrayBeamGroup.visible = true;
+        targetAnatRing.visible = true;
+        targetAnatRing.position.set(c.targetOffsetX, 1.23, c.targetOffsetZ);
+
+        // Setup UI
+        document.getElementById('xray-case-name').textContent = c.name;
+        document.getElementById('xray-case-desc').textContent = c.desc;
+        document.getElementById('xray-attempts').textContent = 'โอกาส: 3/3';
+        document.getElementById('xray-preview-wrap').classList.remove('show');
+        document.getElementById('btn-xray-next').style.display = 'none';
+        document.getElementById('btn-expose').disabled = false;
+
+        // Position green optimal zone bars on sliders
+        const kvpBand = document.getElementById('band-kvp');
+        kvpBand.style.left = ((c.kvpMin - 50) / (130 - 50) * 100) + '%';
+        kvpBand.style.width = ((c.kvpMax - c.kvpMin) / (130 - 50) * 100) + '%';
+
+        const masBand = document.getElementById('band-mas');
+        masBand.style.left = ((c.masMin - 1) / (45 - 1) * 100) + '%';
+        masBand.style.width = ((c.masMax - c.masMin) / (45 - 1) * 100) + '%';
+
+        // Default sliders slightly outside optimal so player must adjust
+        document.getElementById('slider-kvp').value = 65;
+        document.getElementById('slider-mas').value = 12;
+        updateXraySliderLabels();
+        updateTubeVisual();
+
+        document.getElementById('xray-ui').classList.add('open');
+        AudioFX.checkpoint();
+      }
+
+      function updateXraySliderLabels() {
+        const kvp = parseFloat(document.getElementById('slider-kvp').value);
+        const mas = parseFloat(document.getElementById('slider-mas').value);
+        document.getElementById('val-kvp').textContent = `${kvp} kVp`;
+        document.getElementById('val-mas').textContent = `${mas.toFixed(1)} mAs`;
+        // Live update machine screen texture too
+        if (screenMat) {
+          screenMat.map.dispose();
+          screenMat.map = makeScreenTexture(kvp, mas.toFixed(1));
+          screenMat.needsUpdate = true;
+        }
+      }
+
+      document.getElementById('slider-kvp').addEventListener('input', updateXraySliderLabels);
+      document.getElementById('slider-mas').addEventListener('input', updateXraySliderLabels);
+
+      function updateTubeVisual() {
+        state.tubeX = Math.max(-0.65, Math.min(0.65, state.tubeX));
+        state.tubeZ = Math.max(-0.85, Math.min(0.85, state.tubeZ));
+        xrayBeamGroup.position.set(state.tubeX, 0, state.tubeZ);
+
+        const c = state.activeCase;
+        if (!c) return;
+        const dist = Math.hypot(state.tubeX - c.targetOffsetX, state.tubeZ - c.targetOffsetZ);
+        const statusEl = document.getElementById('xray-align-status');
+        if (dist <= 0.16) {
+          statusEl.textContent = '✅ ตรงกลางเป้าหมายแล้ว!';
+          statusEl.style.color = '#4ade80';
+          crosshairMesh.material.color.setHex(0x4ade80);
+        } else if (dist <= 0.34) {
+          statusEl.textContent = '🟡 ใกล้เคียง — ขยับอีกนิด';
+          statusEl.style.color = '#facc15';
+          crosshairMesh.material.color.setHex(0xfacc15);
+        } else {
+          statusEl.textContent = '🔴 ยังไม่ตรงจุดเป้าหมาย';
+          statusEl.style.color = '#f87171';
+          crosshairMesh.material.color.setHex(0x22d3ee);
+        }
+      }
+
+      // D-pad buttons for X-ray tube movement
+      const nudgeTube = (dx, dz) => {
+        if (state.mode !== 'xray' || state.xrayDone) return;
+        state.tubeX += dx;
+        state.tubeZ += dz;
+        updateTubeVisual();
+      };
+      document.getElementById('dpad-up').addEventListener('click', () => nudgeTube(0, -0.09));
+      document.getElementById('dpad-down').addEventListener('click', () => nudgeTube(0, 0.09));
+      document.getElementById('dpad-left').addEventListener('click', () => nudgeTube(-0.09, 0));
+      document.getElementById('dpad-right').addEventListener('click', () => nudgeTube(0.09, 0));
+      document.getElementById('dpad-center').addEventListener('click', () => {
+        if (state.mode !== 'xray' || state.xrayDone) return;
+        state.tubeX *= 0.4;
+        state.tubeZ *= 0.4;
+        updateTubeVisual();
+      });
+
+      // Procedural Radiograph Renderer
+      function renderRadiograph(caseObj, kvp, mas, dx, dz) {
+        const canvas = document.getElementById('radiograph-canvas');
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height;
+        ctx.fillStyle = '#05080d';
+        ctx.fillRect(0, 0, W, H);
+
+        // Compute exposure brightness from kVp and mAs relative to optimal midpoints
+        const midKvp = (caseObj.kvpMin + caseObj.kvpMax) / 2;
+        const midMas = (caseObj.masMin + caseObj.masMax) / 2;
+        const expFactor = (kvp / midKvp) * 0.55 + (mas / midMas) * 0.45;
+        const brightness = Math.max(0.35, Math.min(1.85, expFactor));
+
+        ctx.save();
+        ctx.translate(W / 2 - dx * 95, H / 2 - dz * 95);
+
+        if (caseObj.id === 'abdomen') {
+          // Spine vertebrae
+          ctx.fillStyle = `rgba(225,235,245,${Math.min(0.95, 0.72 / brightness)})`;
+          for (let i = -5; i <= 4; i++) {
+            ctx.fillRect(-13, i * 16, 26, 12);
+          }
+          // Pelvis ilium wings
+          ctx.strokeStyle = `rgba(215,228,240,${Math.min(0.9, 0.65 / brightness)})`;
+          ctx.lineWidth = 10;
+          ctx.beginPath();
+          ctx.ellipse(-36, 56, 26, 20, -0.35, 0, Math.PI * 2);
+          ctx.ellipse(36, 56, 26, 20, 0.35, 0, Math.PI * 2);
+          ctx.stroke();
+          // Bowel gas shadows
+          ctx.fillStyle = `rgba(15,23,42,${Math.min(0.85, 0.45 * brightness)})`;
+          ctx.beginPath();
+          ctx.ellipse(-28, -14, 18, 12, 0.2, 0, Math.PI * 2);
+          ctx.ellipse(26, 8, 22, 14, -0.2, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Chest PA / AP Supine
+          // Lungs (dark air-filled fields)
+          const lungAlpha = Math.min(0.95, 0.55 * brightness);
+          ctx.fillStyle = `rgba(18, 26, 38, ${lungAlpha})`;
+          ctx.beginPath();
+          ctx.ellipse(-34, -4, 30, 58, 0.1, 0, Math.PI * 2);
+          ctx.ellipse(34, -4, 30, 58, -0.1, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Ribs
+          ctx.strokeStyle = `rgba(220, 232, 245, ${Math.min(0.9, 0.52 / brightness)})`;
+          ctx.lineWidth = 4;
+          for (let r = -44; r <= 36; r += 16) {
+            ctx.beginPath();
+            ctx.arc(0, r + 18, 66, Math.PI * 1.15, Math.PI * 1.85);
+            ctx.stroke();
+          }
+
+          // Spine & Mediastinum + Heart silhouette
+          ctx.fillStyle = `rgba(225, 236, 248, ${Math.min(0.95, 0.72 / brightness)})`;
+          ctx.fillRect(-10, -72, 20, 140);
+          ctx.beginPath();
+          ctx.ellipse(14, 18, 24, 30, -0.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Clavicles
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(-6, -54); ctx.lineTo(-64, -64);
+          ctx.moveTo(6, -54); ctx.lineTo(64, -64);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Film border & marker
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(2, 2, W - 4, H - 4);
+        ctx.fillStyle = '#22d3ee';
+        ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.fillText(`R  •  ${caseObj.id.toUpperCase()}  |  ${kvp} kVp / ${mas.toFixed(1)} mAs`, 10, 18);
+      }
+
+      document.getElementById('btn-expose').addEventListener('click', () => {
+        if (state.mode !== 'xray' || state.xrayDone) return;
+        const c = state.activeCase;
+        const kvp = parseFloat(document.getElementById('slider-kvp').value);
+        const mas = parseFloat(document.getElementById('slider-mas').value);
+        const dx = state.tubeX - c.targetOffsetX;
+        const dz = state.tubeZ - c.targetOffsetZ;
+        const alignDist = Math.hypot(dx, dz);
+
+        AudioFX.expose();
+        flashScreen('#ffffff', 0.92);
+
+        const okAlign = alignDist <= 0.19;
+        const okKvp = kvp >= c.kvpMin && kvp <= c.kvpMax;
+        const okMas = mas >= c.masMin && mas <= c.masMax;
+
+        renderRadiograph(c, kvp, mas, dx, dz);
+        const preview = document.getElementById('xray-preview-wrap');
+        const fb = document.getElementById('xray-feedback');
+        preview.classList.add('show');
+
+        if (okAlign && okKvp && okMas) {
+          state.xrayDone = true;
+          state.xrayScore = 300;
+          state.score += 300;
+          fb.style.color = '#4ade80';
+          fb.textContent = '🌟 Perfect Shot! +300 คะแนน — จัดท่าแม่นยำและค่า kVp/mAs เหมาะสมมาก ภาพเอกซเรย์คมชัดพร้อมวินิจฉัย!';
+          document.getElementById('btn-expose').disabled = true;
+          document.getElementById('btn-xray-next').style.display = 'block';
+          AudioFX.victory();
+        } else {
+          state.xrayAttempts--;
+          document.getElementById('xray-attempts').textContent = `โอกาส: ${state.xrayAttempts}/3`;
+          const issues = [];
+          if (!okAlign) issues.push('ตำแหน่งหลอดเอกซเรย์ยังไม่ตรงกลาง');
+          if (kvp < c.kvpMin) issues.push('ค่า kVp ต่ำเกินไป');
+          if (kvp > c.kvpMax) issues.push('ค่า kVp สูงเกินไป');
+          if (mas < c.masMin) issues.push('ค่า mAs ต่ำเกินไป (ภาพจาง)');
+          if (mas > c.masMax) issues.push('ค่า mAs สูงเกินไป (ภาพดำ)');
+
+          if (state.xrayAttempts > 0) {
+            fb.style.color = '#facc15';
+            fb.textContent = `⚠️ ยังไม่สมบูรณ์ (${issues.join(', ')}) — ปรับค่าแล้วลองถ่ายใหม่ได้เลย!`;
+            AudioFX.fail();
+          } else {
+            state.xrayDone = true;
+            state.xrayScore = 100;
+            state.score += 100;
+            fb.style.color = '#fb923c';
+            fb.textContent = `หมดโอกาสลองใหม่ (${issues.join(', ')}) — บันทึกภาพเอกซเรย์ +100 คะแนน`;
+            document.getElementById('btn-expose').disabled = true;
+            document.getElementById('btn-xray-next').style.display = 'block';
+          }
+        }
+      });
+
+      document.getElementById('btn-xray-next').addEventListener('click', () => {
+        finishMission(true);
+      });
+
+      // =========================================================
+      // 11. MISSION SUMMARY / GAME OVER
+      // =========================================================
+      function finishMission(success) {
+        state.mode = 'summary';
+        document.getElementById('hud').style.display = 'none';
+        document.getElementById('touch-controls').style.display = 'none';
+        document.getElementById('xray-ui').classList.remove('open');
+
+        const timeUsed = Math.max(1, Math.round(state.timeTotal - state.timeLeft));
+        const timeBonus = success ? Math.round(state.timeLeft * 8) : 0;
+        const finalScore = state.score + timeBonus;
+
+        let grade = 'C';
+        if (success && finalScore >= 1800 && state.collisions <= 1) grade = 'S';
+        else if (success && finalScore >= 1350) grade = 'A';
+        else if (success && finalScore >= 900) grade = 'B';
+
+        document.getElementById('sum-grade').textContent = grade;
+        document.getElementById('sum-title').textContent = success ? 'ภารกิจเอกซเรย์สำเร็จ!' : 'หมดเวลาภารกิจ!';
+        document.getElementById('sum-sub').textContent = success
+          ? `ส่งเครื่อง Portable X-Ray ถึง ${LEVELS[state.level].targetLabel} และถ่ายภาพเรียบร้อย`
+          : 'เวลาหมดก่อนถึงเตียงผู้ป่วย ลองวางแผนเส้นทางและเก็บนาฬิกาทรายเพิ่มเวลาดูนะ!';
+        document.getElementById('sum-score').textContent = finalScore.toLocaleString();
+        document.getElementById('sum-time').textContent = `${timeUsed} วินาที`;
+        document.getElementById('sum-hits').textContent = `${state.collisions} ครั้ง`;
+        document.getElementById('sum-items').textContent = `${state.itemsCollected} ชิ้น`;
+
+        document.getElementById('sum-breakdown').innerHTML = `
+          <div>• คะแนนระยะทาง: <strong>+${state.distanceScore}</strong></div>
+          <div>• คะแนนเก็บ Item (${state.itemsCollected} ชิ้น): <strong>+${state.itemScore}</strong></div>
+          <div>• โบนัส No Collision ระหว่าง Checkpoint: <strong>+${state.bonusScore}</strong></div>
+          <div>• โบนัสถึง Ward ตรงเวลา: <strong>+${timeBonus}</strong></div>
+          <div>• คะแนนถ่ายภาพเอกซเรย์: <strong>+${state.xrayScore}</strong></div>
+        `;
+
+        document.getElementById('summary-modal').classList.add('open');
+        if (success) AudioFX.victory(); else AudioFX.fail();
+      }
+
+      // =========================================================
+      // 12. MINIMAP & FULL MAP RENDERER
+      // =========================================================
+      const miniCanvas = document.getElementById('minimap-canvas');
+      const miniCtx = miniCanvas.getContext('2d');
+      const fullCanvas = document.getElementById('fullmap-canvas');
+      const fullCtx = fullCanvas.getContext('2d');
+
+      function drawMapTo(ctx, W, H, isFull) {
+        ctx.fillStyle = '#071120';
+        ctx.fillRect(0, 0, W, H);
+
+        // World bounds: x in [-16, 72] (88m), z in [-192, 14] (206m)
+        const mapX = (wx) => {
+          if (isFull) return ((wx + 16) / 88) * (W - 60) + 30;
+          return ((wx + 16) / 88) * (W - 18) + 9;
+        };
+        const mapY = (wz) => {
+          // Put START at bottom, FINISH at top-right
+          if (isFull) return ((wz - (-192)) / 206) * (H - 40) + 20;
+          return ((wz - (-192)) / 206) * (H - 18) + 9;
+        };
+
+        // Draw walkable zones
+        WALKABLE_ZONES.forEach(z => {
+          const x1 = mapX(z.minX), x2 = mapX(z.maxX);
+          const y1 = mapY(z.minZ), y2 = mapY(z.maxZ);
+          ctx.fillStyle = z.id === 'finish' ? 'rgba(34,197,94,0.22)' : 'rgba(13,148,136,0.22)';
+          ctx.strokeStyle = 'rgba(34,211,238,0.45)';
+          ctx.lineWidth = isFull ? 2 : 1;
+          ctx.fillRect(x1, y1, x2 - x1, y2 - y1);
+          ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+        });
+
+        // Blue route line
+        ctx.strokeStyle = '#06b6d4';
+        ctx.lineWidth = isFull ? 3 : 2;
+        ctx.beginPath();
+        ctx.moveTo(mapX(0), mapY(4));
+        ctx.lineTo(mapX(0), mapY(-176));
+        ctx.lineTo(mapX(TARGET_BED.x), mapY(TARGET_BED.z));
+        ctx.stroke();
+
+        // Automatic doors
+        autoDoors.forEach(d => {
+          ctx.fillStyle = d.openAmount > 0.5 ? '#a855f7' : '#ef4444';
+          ctx.beginPath();
+          ctx.arc(mapX(d.x), mapY(d.z), isFull ? 6 : 3, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // NPCs
+        ctx.fillStyle = '#facc15';
+        npcs.forEach(n => {
+          ctx.beginPath();
+          ctx.arc(mapX(n.x), mapY(n.z), isFull ? 4 : 2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Target Bed
+        ctx.fillStyle = '#22c55e';
+        ctx.fillRect(mapX(TARGET_BED.x) - (isFull ? 8 : 4), mapY(TARGET_BED.z) - (isFull ? 8 : 4), isFull ? 16 : 8, isFull ? 16 : 8);
+
+        // Player dot + heading arrow
+        const px = mapX(state.px), py = mapY(state.pz);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(px, py, isFull ? 6 : 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px - Math.sin(state.yaw) * (isFull ? 14 : 8), py - Math.cos(state.yaw) * (isFull ? 14 : 8));
+        ctx.stroke();
+
+        if (isFull) {
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = 'bold 13px Prompt, sans-serif';
+          ctx.fillText('START: แผนกรังสี', mapX(11), mapY(0));
+          ctx.fillText('CP1: Corridor A (ทางลาด)', mapX(7), mapY(-38));
+          ctx.fillText('CP2: OPD', mapX(12), mapY(-84));
+          ctx.fillText('CP3: ER', mapX(11), mapY(-124));
+          ctx.fillText('CP4: Corridor B (ประตูอัตโนมัติ)', mapX(8), mapY(-164));
+          ctx.fillStyle = '#4ade80';
+          ctx.fillText('FINISH: Ward เตียงเป้าหมาย', mapX(43), mapY(-160));
+        }
+      }
+
+      function toggleFullMap() {
+        const m = document.getElementById('map-modal');
+        m.classList.toggle('open');
+        if (m.classList.contains('open')) drawMapTo(fullCtx, fullCanvas.width, fullCanvas.height, true);
+      }
+
+      // =========================================================
+      // 13. UI EVENT BINDINGS
+      // =========================================================
+      document.querySelectorAll('.level-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.level-card').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          state.level = parseInt(btn.dataset.level, 10);
+        });
+      });
+
+      document.getElementById('btn-start-game').addEventListener('click', () => startGame(state.level));
+      document.getElementById('btn-play-again').addEventListener('click', () => startGame(state.level));
+      document.getElementById('btn-change-level').addEventListener('click', () => {
+        document.getElementById('summary-modal').classList.remove('open');
+        document.getElementById('start-modal').classList.add('open');
+        state.mode = 'menu';
+      });
+      document.getElementById('btn-map').addEventListener('click', toggleFullMap);
+      document.getElementById('btn-close-map').addEventListener('click', toggleFullMap);
+      document.getElementById('btn-mute').addEventListener('click', () => {
+        AudioFX.muted = !AudioFX.muted;
+        document.getElementById('btn-mute').textContent = AudioFX.muted ? '🔇 ปิดเสียง' : '🔊 เสียง';
+      });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // =========================================================
+      // 14. MAIN ANIMATION & PHYSICS LOOP
+      // =========================================================
+      const clock = new THREE.Clock();
+      let elapsed = 0;
+
+      function updateHUD() {
+        document.getElementById('hud-score').textContent = state.score.toLocaleString();
+        const tEl = document.getElementById('hud-time');
+        tEl.textContent = `${Math.ceil(state.timeLeft)}s`;
+        tEl.className = 'stat-val ' + (state.timeLeft <= 15 ? 'danger' : state.timeLeft <= 30 ? 'warn' : '');
+
+        const bat = Math.round(state.battery);
+        document.getElementById('hud-bat-txt').textContent = `${bat}%`;
+        const bBar = document.getElementById('hud-bat-bar');
+        bBar.style.width = `${bat}%`;
+        bBar.style.background = bat < 25 ? '#ef4444' : 'linear-gradient(90deg, #14b8a6, #22d3ee)';
+
+        document.getElementById('hud-hearts').textContent = '❤️'.repeat(Math.max(0, state.hearts)) + '🖤'.repeat(Math.max(0, 3 - state.hearts));
+        document.getElementById('hud-shield').classList.toggle('active', state.shield);
+
+        document.getElementById('hud-zone').textContent = getCurrentZoneName(state.px, state.pz);
+        const remDist = getRemainingDistance(state.px, state.pz);
+        document.getElementById('hud-dist').textContent = `เหลือ ${remDist} ม.`;
+
+        document.getElementById('hud-item-count').textContent = state.itemsCollected;
+        document.getElementById('hud-det-count').textContent = state.detectors;
+
+        // Status alerts
+        const alerts = [];
+        if (state.slipTimer > 0) alerts.push(`<span class="alert-chip slip">⚠️ พื้นลื่น! (${state.slipTimer.toFixed(1)}s)</span>`);
+        if (state.boostTimer > 0) alerts.push(`<span class="alert-chip boost">⚡ ความเร็วเพิ่ม! (${state.boostTimer.toFixed(1)}s)</span>`);
+        const slope = getSlopeInDirection(state.px, state.pz, -Math.sin(state.yaw), -Math.cos(state.yaw));
+        if (slope > 0.05) alerts.push(`<span class="alert-chip incline">⛰️ กำลังเข็นขึ้นเนิน</span>`);
+        if (Math.hypot(state.px - TARGET_BED.x, state.pz - TARGET_BED.z) <= 5.5) {
+          alerts.push(`<span class="alert-chip prompt">🟢 ถึงเตียงผู้ป่วยแล้ว! กด E เริ่มถ่ายภาพ</span>`);
+        }
+        document.getElementById('hud-alerts').innerHTML = alerts.join('');
+
+        document.getElementById('slip-overlay').style.opacity = state.slipTimer > 0 ? 1 : 0;
+        document.getElementById('boost-overlay').style.opacity = state.boostTimer > 0 ? 1 : 0;
+      }
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const dt = Math.min(clock.getDelta(), 0.05);
+        elapsed += dt;
+
+        // Blinking green target bed beacon
+        const blink = 0.55 + 0.45 * Math.sin(elapsed * 6.5);
+        beaconLight.intensity = 0.6 + blink * 1.4;
+        beaconOrb.scale.setScalar(0.85 + blink * 0.35);
+        targetRing.material.opacity = 0.4 + blink * 0.5;
+
+        if (state.mode === 'menu') {
+          // Scenic orbiting preview camera INSIDE the Radiology room (z < 7.5)
+          camera.position.set(Math.sin(elapsed * 0.4) * 4.5, 3.2, 4.8 + Math.cos(elapsed * 0.4) * 1.4);
+          camera.lookAt(0, 1.3, -4);
+          renderer.render(scene, camera);
+          return;
+        }
+
+        if (state.mode === 'xray') {
+          // Move tube smoothly with keyboard arrows / WASD
+          if (!state.xrayDone) {
+            const tSpd = 0.72 * dt;
+            if (keys['arrowup'] || keys['w']) { state.tubeZ -= tSpd; updateTubeVisual(); }
+            if (keys['arrowdown'] || keys['s']) { state.tubeZ += tSpd; updateTubeVisual(); }
+            if (keys['arrowleft'] || keys['a']) { state.tubeX -= tSpd; updateTubeVisual(); }
+            if (keys['arrowright'] || keys['d']) { state.tubeX += tSpd; updateTubeVisual(); }
+          }
+          // Close-up camera over patient bed
+          camera.position.lerp(new THREE.Vector3(TARGET_BED.x - 1.4, 4.1, TARGET_BED.z + 2.8), 0.08);
+          camera.lookAt(TARGET_BED.x, 1.15, TARGET_BED.z);
+          renderer.render(scene, camera);
+          return;
+        }
+
+        if (state.mode === 'play') {
+          const mapOpen = document.getElementById('map-modal').classList.contains('open');
+          if (!mapOpen) {
+            // Timers
+            state.timeLeft -= dt;
+            if (state.timeLeft <= 0) {
+              state.timeLeft = 0;
+              finishMission(false);
+              return;
+            }
+            if (state.slipTimer > 0) state.slipTimer = Math.max(0, state.slipTimer - dt);
+            if (state.boostTimer > 0) state.boostTimer = Math.max(0, state.boostTimer - dt);
+            if (state.invulnTimer > 0) state.invulnTimer = Math.max(0, state.invulnTimer - dt);
+            if (state.shakeTimer > 0) state.shakeTimer = Math.max(0, state.shakeTimer - dt);
+            if (state.doorMsgTimer > 0) state.doorMsgTimer = Math.max(0, state.doorMsgTimer - dt);
+
+            // Player Input
+            let throttle = 0;
+            let steer = 0;
+            if (keys['w'] || keys['arrowup']) throttle += 1;
+            if (keys['s'] || keys['arrowdown']) throttle -= 1;
+            if (keys['a'] || keys['arrowleft']) steer += 1;
+            if (keys['d'] || keys['arrowright']) steer -= 1;
+
+            if (Math.abs(touchInput.y) > 0.1) throttle = touchInput.y;
+            if (Math.abs(touchInput.x) > 0.1) steer = -touchInput.x;
+
+            const isBrake = keys[' '] || touchInput.brake;
+            const isSprint = (keys['shift'] || touchInput.sprint) && state.battery > 1;
+
+            // Slippery wobble when Wet Floor triggered
+            if (state.slipTimer > 0) {
+              steer += Math.sin(elapsed * 12) * 0.75;
+            }
+
+            // Slope effect (uphill slows pushing)
+            const fwdX = -Math.sin(state.yaw);
+            const fwdZ = -Math.cos(state.yaw);
+            const slope = getSlopeInDirection(state.px, state.pz, fwdX, fwdZ);
+            const slopeFactor = slope > 0.04 ? 0.62 : (slope < -0.04 ? 1.15 : 1.0);
+
+            const batFactor = state.battery > 0 ? 1.0 : 0.55;
+            const boostFactor = state.boostTimer > 0 ? 1.38 : 1.0;
+            const sprintFactor = isSprint ? 1.42 : 1.0;
+            const maxFwd = 10.5 * slopeFactor * batFactor * boostFactor * sprintFactor;
+
+            if (isBrake) {
+              state.speed *= Math.pow(0.02, dt);
+              if (Math.abs(state.speed) < 0.2) state.speed = 0;
+            } else if (throttle !== 0) {
+              const targetSpd = throttle > 0 ? maxFwd * throttle : -4.8 * Math.abs(throttle);
+              const accel = state.slipTimer > 0 ? 3.5 : 14.0;
+              state.speed += (targetSpd - state.speed) * Math.min(1, accel * dt);
+            } else {
+              const drag = state.slipTimer > 0 ? 0.55 : 0.04;
+              state.speed *= Math.pow(drag, dt);
+              if (Math.abs(state.speed) < 0.08) state.speed = 0;
+            }
+
+            // Battery drain
+            if (Math.abs(state.speed) > 0.6) {
+              const drain = isSprint ? 5.8 : 1.35;
+              state.battery = Math.max(0, state.battery - drain * dt);
+            }
+
+            // Steering
+            const turnRate = (state.slipTimer > 0 ? 1.8 : 2.45) * (state.speed >= -0.2 ? 1 : -1);
+            state.yaw += steer * turnRate * dt;
+
+            // Attempt movement with smooth wall sliding
+            const dx = -Math.sin(state.yaw) * state.speed * dt;
+            const dz = -Math.cos(state.yaw) * state.speed * dt;
+
+            let nextX = state.px + dx;
+            let nextZ = state.pz + dz;
+
+            // Check automatic doors blocking
+            let blockedByDoor = false;
+            for (const d of autoDoors) {
+              if (d.openAmount < 0.68) {
+                if (d.axis === 'z' && Math.abs(nextZ - d.z) < 0.95 && Math.abs(nextX - d.x) < 4.2) {
+                  blockedByDoor = true;
+                } else if (d.axis === 'x' && Math.abs(nextX - d.x) < 0.95 && Math.abs(nextZ - d.z) < 4.2) {
+                  blockedByDoor = true;
+                }
+              }
+            }
+
+            if (!blockedByDoor) {
+              if (isInsideWalkable(nextX, nextZ)) {
+                state.px = nextX;
+                state.pz = nextZ;
+              } else if (isInsideWalkable(nextX, state.pz)) {
+                state.px = nextX;
+                state.speed *= 0.7;
+              } else if (isInsideWalkable(state.px, nextZ)) {
+                state.pz = nextZ;
+                state.speed *= 0.7;
+              } else {
+                state.speed *= 0.25;
+              }
+            } else {
+              state.speed = -1.5;
+              if (state.doorMsgTimer <= 0) {
+                state.doorMsgTimer = 1.2;
+                showFloat('🚪 ประตูอัตโนมัติปิดอยู่! รอจังหวะไฟเขียว', '#facc15');
+              }
+            }
+
+            // Distance progress score
+            const curDist = getRemainingDistance(state.px, state.pz);
+            if (curDist < state.minDistReached) {
+              const gained = (state.minDistReached - curDist) * 2;
+              state.distanceScore += gained;
+              state.score += gained;
+              state.minDistReached = curDist;
+            }
+
+            // Update player 3D transform & wheel/leg animation
+            const py = getFloorHeight(state.px, state.pz);
+            playerGroup.position.set(state.px, py, state.pz);
+            playerGroup.rotation.y = state.yaw;
+            playerGroup.rotation.x = Math.atan(slope) * 0.75;
+
+            state.wheelAngle += state.speed * dt * 4.5;
+            wheelMeshes.forEach(w => { w.rotation.x = -state.wheelAngle; });
+
+            if (Math.abs(state.speed) > 0.3) {
+              state.walkPhase += Math.abs(state.speed) * dt * 2.2;
+              techLeftLeg.rotation.x = Math.sin(state.walkPhase) * 0.5;
+              techRightLeg.rotation.x = -Math.sin(state.walkPhase) * 0.5;
+            } else {
+              techLeftLeg.rotation.x = 0;
+              techRightLeg.rotation.x = 0;
+            }
+
+            // Update Automatic Doors
+            autoDoors.forEach(d => {
+              const t = (elapsed + d.phase) % d.cycle;
+              const ratio = t / d.cycle;
+              // Open for first 52% of cycle, closing/closed for rest
+              let openTarget = ratio < 0.52 ? 1 : 0;
+              d.openAmount += (openTarget - d.openAmount) * Math.min(1, 7 * dt);
+              d.leftLeaf.position.x = -1.9 - d.openAmount * 2.1;
+              d.rightLeaf.position.x = 1.9 + d.openAmount * 2.1;
+              d.statusMat.color.setHex(d.openAmount > 0.72 ? 0x22c55e : (d.openAmount > 0.25 ? 0xfacc15 : 0xef4444));
+            });
+
+            // Update NPCs with AI (patrol, sudden stops/chatting)
+            npcs.forEach(n => {
+              if (n.pauseTimer > 0) {
+                n.pauseTimer -= dt;
+              } else {
+                if (n.stopChance > 0 && Math.random() < n.stopChance) {
+                  n.pauseTimer = 1.2 + Math.random() * 1.4;
+                } else {
+                  const tx = n.dir === 1 ? n.endX : n.startX;
+                  const tz = n.dir === 1 ? n.endZ : n.startZ;
+                  const vx = tx - n.x, vz = tz - n.z;
+                  const dist = Math.hypot(vx, vz);
+                  if (dist < 0.35) {
+                    n.dir *= -1;
+                  } else {
+                    n.x += (vx / dist) * n.speed * dt;
+                    n.z += (vz / dist) * n.speed * dt;
+                    n.mesh.rotation.y = Math.atan2(vx, vz);
+                  }
+                }
+              }
+              n.mesh.position.set(n.x, getFloorHeight(n.x, n.z), n.z);
+
+              // Collision check with player
+              if (Math.hypot(state.px - n.x, state.pz - n.z) < n.radius + 0.65) {
+                const label = n.type === 'fast_cart' ? 'รถเข็นสวนเลน' : (n.type === 'nurse' ? 'รถยาพยาบาล' : 'คนเดินในโรงพยาบาล');
+                triggerCollision(label);
+              }
+            });
+
+            // Static obstacles collision
+            for (const o of staticObstacles) {
+              if (Math.hypot(state.px - o.x, state.pz - o.z) < o.radius + 0.6) {
+                triggerCollision('รถเข็น/เตียง');
+              }
+            }
+
+            // Wet floor check
+            for (const w of wetFloors) {
+              if (Math.hypot(state.px - w.x, state.pz - w.z) < w.radius && state.slipTimer <= 0.1) {
+                state.slipTimer = 3.0;
+                AudioFX.slip();
+                showFloat('💦 พื้นเปียก! ลื่นควบคุมยาก 3 วินาที', '#facc15');
+              }
+            }
+
+            // Collectible Items spin & pickup
+            for (const it of items) {
+              if (it.collected) continue;
+              it.spinMesh.rotation.y += 2.2 * dt;
+              it.spinMesh.position.y = 0.85 + Math.sin(elapsed * 3.5 + it.z) * 0.14;
+              if (Math.hypot(state.px - it.x, state.pz - it.z) < 1.35) {
+                collectItem(it);
+              }
+            }
+
+            // Particles update
+            for (let i = particles.length - 1; i >= 0; i--) {
+              const p = particles[i];
+              p.life -= dt;
+              p.mesh.position.x += p.vx * dt;
+              p.mesh.position.y += p.vy * dt;
+              p.mesh.position.z += p.vz * dt;
+              p.vy -= 6 * dt;
+              p.mesh.scale.setScalar(Math.max(0.01, p.life * 1.8));
+              if (p.life <= 0) {
+                dynamicGroup.remove(p.mesh);
+                particles.splice(i, 1);
+              }
+            }
+
+            // Checkpoints & Finish trigger
+            checkCheckpoints();
+            if (Math.hypot(state.px - TARGET_BED.x, state.pz - TARGET_BED.z) < 3.0) {
+              enterXrayMode();
+              return;
+            }
+          }
+
+          // Smooth Third-Person Camera behind player (clamped inside walkable zones so walls never block the view)
+          const camDist = 4.8;
+          const camHeight = 3.1;
+          const sinY = Math.sin(state.yaw);
+          const cosY = Math.cos(state.yaw);
+          let safeDist = 0.6;
+          for (let d = 0.8; d <= camDist; d += 0.25) {
+            const testX = state.px + sinY * d;
+            const testZ = state.pz + cosY * d;
+            if (isInsideWalkable(testX, testZ, 0.45)) {
+              safeDist = d;
+            } else {
+              break;
+            }
+          }
+          const desiredCam = new THREE.Vector3(
+            state.px + sinY * safeDist,
+            getFloorHeight(state.px, state.pz) + camHeight,
+            state.pz + cosY * safeDist
+          );
+          if (state.shakeTimer > 0) {
+            desiredCam.x += (Math.random() - 0.5) * 0.45;
+            desiredCam.y += (Math.random() - 0.5) * 0.35;
+          }
+          camera.position.lerp(desiredCam, 0.16);
+          camera.lookAt(
+            state.px - sinY * 4.5,
+            getFloorHeight(state.px, state.pz) + 1.35,
+            state.pz - cosY * 4.5
+          );
+          playerSpot.position.set(state.px, getFloorHeight(state.px, state.pz) + 3.2, state.pz);
+
+          updateHUD();
+          drawMapTo(miniCtx, miniCanvas.width, miniCanvas.height, false);
+          if (mapOpen) drawMapTo(fullCtx, fullCanvas.width, fullCanvas.height, true);
+        }
+
+        renderer.render(scene, camera);
+      }
+
+      animate();
+    })();
+  </script>
+</body>
+</html>
