@@ -125,6 +125,12 @@
       background: rgba(13, 148, 136, 0.35); color: #fff; padding: 2px 9px;
       border-radius: 999px; font-size: 12px; font-variant-numeric: tabular-nums;
     }
+    .player-turn-pill {
+      display: none; background: rgba(250, 204, 21, 0.22); border: 1px solid var(--warn);
+      color: var(--warn); font-size: 12px; font-weight: 700; padding: 3px 12px; border-radius: 999px;
+    }
+    .player-turn-pill.active { display: inline-flex; align-items: center; gap: 6px; }
+
     .status-alerts {
       display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
     }
@@ -154,9 +160,7 @@
       width: 144px; height: 144px; border-radius: 8px; background: rgba(8, 16, 30, 0.9);
       border: 1px solid rgba(34, 211, 238, 0.25);
     }
-    .hud-icon-row {
-      display: flex; gap: 6px;
-    }
+    .hud-icon-row { display: flex; gap: 6px; }
     .icon-btn {
       pointer-events: auto; cursor: pointer;
       background: var(--surface-glass); border: 1px solid var(--border-cyan);
@@ -168,7 +172,7 @@
     .icon-btn:hover { background: rgba(34, 211, 238, 0.2); }
     .icon-btn:active { transform: scale(0.96); }
 
-    /* Bottom HUD: collected items + desktop hint */
+    /* Bottom HUD */
     .hud-bottom {
       position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
       display: flex; flex-direction: column; align-items: center; gap: 6px;
@@ -240,47 +244,87 @@
     .touch-btn.action { border-color: var(--success); color: #86efac; }
     .touch-btn:active { transform: scale(0.92); background: rgba(34, 211, 238, 0.3); }
 
-    /* Modal Screens (Start, Full Map, Ward X-Ray, Summary) */
+    /* Modal Screens */
     .screen-modal {
       position: fixed; inset: 0; z-index: 40;
-      background: radial-gradient(circle at 50% 25%, rgba(13, 148, 136, 0.25), rgba(8, 15, 30, 0.94));
-      backdrop-filter: blur(8px);
-      display: none; align-items: center; justify-content: center; padding: 18px;
+      background: radial-gradient(circle at 50% 25%, rgba(13, 148, 136, 0.25), rgba(8, 15, 30, 0.92));
+      backdrop-filter: blur(7px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
       overflow-y: auto;
     }
     .screen-modal.open { display: flex; }
 
     .modal-card {
-      width: 100%; max-width: 780px;
+      width: 100%; max-width: 800px;
       background: linear-gradient(160deg, rgba(15, 28, 48, 0.96), rgba(11, 20, 36, 0.98));
       border: 1px solid rgba(34, 211, 238, 0.38);
-      border-radius: 20px; padding: 26px 28px;
+      border-radius: 20px; padding: 24px 26px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
-      max-height: 92vh; overflow-y: auto;
+      max-height: 93vh; overflow-y: auto;
     }
     .brand-tag {
       display: inline-flex; align-items: center; gap: 6px;
       background: rgba(34, 211, 238, 0.14); border: 1px solid rgba(34, 211, 238, 0.35);
       color: var(--cyan); font-size: 12px; font-weight: 700;
-      padding: 4px 12px; border-radius: 999px; margin-bottom: 10px;
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
     }
     h1.title {
-      margin: 0 0 6px; font-size: clamp(24px, 4vw, 34px); font-weight: 800;
+      margin: 0 0 6px; font-size: clamp(23px, 3.8vw, 32px); font-weight: 800;
       background: linear-gradient(90deg, #ffffff, #67e8f9, #2dd4bf);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
       line-height: 1.2;
     }
     .subtitle {
-      margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.55;
+      margin: 0 0 14px; color: var(--muted); font-size: 13.5px; line-height: 1.5;
     }
+
+    /* Daily Case Card */
+    .daily-card {
+      background: linear-gradient(135deg, rgba(13, 148, 136, 0.24), rgba(2, 132, 199, 0.18));
+      border: 1px solid rgba(34, 211, 238, 0.55);
+      border-radius: 14px; padding: 13px 16px; margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .daily-badge {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700;
+      background: rgba(250, 204, 21, 0.22); color: var(--warn); border: 1px solid rgba(250, 204, 21, 0.45);
+      padding: 2px 9px; border-radius: 999px; margin-bottom: 5px;
+    }
+    .daily-title { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 3px; }
+    .daily-desc { font-size: 12.5px; color: #cbd5e1; }
+
+    /* Mode Selector (1P / 2P) */
+    .mode-bar {
+      display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px;
+    }
+    .mode-btn {
+      flex: 1; min-width: 160px; padding: 10px 14px; border-radius: 12px;
+      background: rgba(255,255,255,0.04); border: 2px solid rgba(148,163,184,0.22);
+      color: var(--white); font: inherit; font-size: 13.5px; font-weight: 700;
+      cursor: pointer; transition: all 0.16s;
+    }
+    .mode-btn.selected {
+      border-color: var(--cyan); background: rgba(34, 211, 238, 0.16); color: var(--cyan);
+    }
+    .p2-names {
+      display: none; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .p2-names.show { display: flex; }
+    .p2-input {
+      flex: 1; min-width: 150px; background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border-cyan); border-radius: 10px;
+      padding: 8px 12px; color: var(--white); font: inherit; font-size: 13px;
+      user-select: text; -webkit-user-select: text;
+    }
+    .p2-input:focus { outline: 2px solid var(--cyan); }
 
     .level-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 12px; margin-bottom: 18px;
+      gap: 10px; margin-bottom: 14px;
     }
     .level-card {
       background: rgba(255,255,255,0.04); border: 2px solid rgba(148, 163, 184, 0.22);
-      border-radius: 14px; padding: 14px; cursor: pointer; text-align: left;
+      border-radius: 14px; padding: 12px; cursor: pointer; text-align: left;
       color: var(--white); font: inherit; transition: all 0.18s;
     }
     .level-card:hover { border-color: rgba(34, 211, 238, 0.55); background: rgba(34, 211, 238, 0.08); }
@@ -290,47 +334,93 @@
     }
     .level-badge {
       display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px;
-      border-radius: 999px; margin-bottom: 6px;
+      border-radius: 999px; margin-bottom: 5px;
     }
     .lvl-easy { background: rgba(34, 197, 94, 0.2); color: #86efac; }
     .lvl-med { background: rgba(250, 204, 21, 0.2); color: #fde047; }
     .lvl-hard { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
-    .level-name { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .level-name { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
     .level-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
 
     .guide-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px; margin-bottom: 20px;
+      gap: 10px; margin-bottom: 14px;
     }
     .guide-box {
       background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(148, 163, 184, 0.18);
-      border-radius: 12px; padding: 12px 14px; font-size: 12.5px; color: #cbd5e1;
+      border-radius: 12px; padding: 10px 13px; font-size: 12px; color: #cbd5e1;
     }
     .guide-box h3 {
-      margin: 0 0 8px; font-size: 13.5px; color: var(--cyan); font-weight: 700;
+      margin: 0 0 6px; font-size: 13px; color: var(--cyan); font-weight: 700;
     }
-    .guide-box ul { margin: 0; padding-left: 16px; line-height: 1.6; }
+    .guide-box ul { margin: 0; padding-left: 16px; line-height: 1.55; }
     kbd {
       background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22);
       border-radius: 5px; padding: 1px 6px; font-size: 11px; font-weight: 700; color: #fff;
     }
 
+    .tutorial-toggle {
+      display: inline-flex; align-items: center; gap: 8px; font-size: 13px;
+      color: #cbd5e1; cursor: pointer;
+    }
+    .tutorial-toggle input { width: 16px; height: 16px; accent-color: var(--cyan); cursor: pointer; }
+
     .btn-primary {
       background: linear-gradient(135deg, var(--teal), #0284c7);
-      color: #fff; border: none; border-radius: 12px; padding: 13px 26px;
-      font: inherit; font-size: 16px; font-weight: 700; cursor: pointer;
+      color: #fff; border: none; border-radius: 12px; padding: 12px 24px;
+      font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
       box-shadow: 0 8px 24px rgba(13, 148, 136, 0.45);
       transition: transform 0.14s, filter 0.14s;
     }
     .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
     .btn-primary:active { transform: translateY(1px); }
+    .btn-warn {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #fff; border: none; border-radius: 12px; padding: 10px 18px;
+      font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35);
+      transition: transform 0.14s, filter 0.14s;
+    }
+    .btn-warn:hover { filter: brightness(1.08); }
     .btn-secondary {
       background: rgba(255,255,255,0.08); color: var(--white);
       border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 12px;
-      padding: 12px 20px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+      padding: 11px 18px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
     }
     .btn-secondary:hover { background: rgba(255,255,255,0.14); }
-    .btn-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+    .btn-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+
+    /* Checkpoint Tutorial Top Banner (Non-blocking) */
+    #tip-modal {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-18px);
+      z-index: 48; width: min(560px, calc(100vw - 28px));
+      pointer-events: none; opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      display: block;
+    }
+    #tip-modal.open {
+      opacity: 1; transform: translateX(-50%) translateY(0);
+    }
+    .tip-card {
+      width: 100%;
+      background: linear-gradient(160deg, rgba(15, 28, 48, 0.94), rgba(11, 20, 36, 0.96));
+      backdrop-filter: blur(10px);
+      border: 1.5px solid var(--warn); border-radius: 14px; padding: 11px 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      display: flex; align-items: center; gap: 12px; text-align: left;
+      pointer-events: auto;
+    }
+    .tip-icon { font-size: 28px; flex-shrink: 0; line-height: 1; }
+    .tip-text-wrap { flex: 1; min-width: 0; }
+    .tip-title { font-size: 13.5px; font-weight: 800; color: var(--warn); margin: 0 0 2px; }
+    .tip-body { font-size: 12.5px; color: #e2e8f0; line-height: 1.45; margin: 0; }
+    .tip-close-btn {
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2);
+      color: var(--muted); border-radius: 8px; width: 28px; height: 28px;
+      font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .tip-close-btn:hover { background: rgba(255,255,255,0.16); color: #fff; }
 
     /* Ward X-Ray Imaging UI */
     #xray-ui {
@@ -349,9 +439,7 @@
     .xray-header {
       display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
     }
-    .case-title {
-      font-size: 19px; font-weight: 800; color: var(--cyan); margin: 0;
-    }
+    .case-title { font-size: 19px; font-weight: 800; color: var(--cyan); margin: 0; }
     .attempt-pill {
       font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
       background: rgba(250, 204, 21, 0.18); color: var(--warn); border: 1px solid rgba(250, 204, 21, 0.4);
@@ -428,22 +516,20 @@
       display: block; margin: 12px auto 16px;
     }
 
-    /* Summary Grid */
+    /* Summary Grid & 2P Comparison */
     .grade-circle {
-      width: 88px; height: 88px; border-radius: 50%;
+      width: 84px; height: 84px; border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
-      font-size: 44px; font-weight: 800;
+      font-size: 42px; font-weight: 800;
       background: linear-gradient(135deg, rgba(34, 211, 238, 0.22), rgba(13, 148, 136, 0.35));
       border: 3px solid var(--cyan); color: #fff;
       box-shadow: 0 0 30px rgba(34, 211, 238, 0.35);
       flex-shrink: 0;
     }
-    .summary-head {
-      display: flex; align-items: center; gap: 18px; margin-bottom: 18px;
-    }
+    .summary-head { display: flex; align-items: center; gap: 18px; margin-bottom: 16px; }
     .summary-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-      gap: 10px; margin-bottom: 18px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px; margin-bottom: 16px;
     }
     .summary-stat {
       background: rgba(255,255,255,0.04); border: 1px solid rgba(148,163,184,0.2);
@@ -452,7 +538,20 @@
     .summary-stat .k { font-size: 12px; color: var(--muted); }
     .summary-stat .v { font-size: 22px; font-weight: 800; color: var(--white); margin-top: 2px; }
 
-    /* Error fallback */
+    .vs-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;
+    }
+    .vs-col {
+      background: rgba(255,255,255,0.04); border: 2px solid rgba(148,163,184,0.22);
+      border-radius: 14px; padding: 14px;
+    }
+    .vs-col.winner {
+      border-color: var(--warn); background: rgba(250, 204, 21, 0.1);
+      box-shadow: 0 0 24px rgba(250, 204, 21, 0.18);
+    }
+    .vs-name { font-size: 16px; font-weight: 800; color: var(--cyan); margin-bottom: 8px; }
+    .vs-row { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.07); }
+
     #webgl-error {
       display: none; position: fixed; inset: 0; z-index: 99;
       background: var(--bg-navy); align-items: center; justify-content: center;
@@ -468,6 +567,7 @@
       .hud-bottom { bottom: 156px; }
       #xray-ui { align-items: flex-end; justify-content: center; padding: 10px; }
       .xray-panel { max-width: 100%; max-height: 62vh; }
+      .vs-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -525,9 +625,10 @@
     </div>
 
     <div class="hud-center-banner">
+      <div class="player-turn-pill" id="hud-turn-pill">👤 ตาของ: ผู้เล่น 1</div>
       <div class="zone-pill">
         <span id="hud-zone">START : แผนกรังสี (Radiology)</span>
-        <span class="dist-badge" id="hud-dist">เหลือ 238 ม.</span>
+        <span class="dist-badge" id="hud-dist">เหลือ 234 ม.</span>
       </div>
       <div class="status-alerts" id="hud-alerts"></div>
     </div>
@@ -557,6 +658,18 @@
       <div class="touch-row">
         <button class="touch-btn brake" id="touch-brake">🛑<br>เบรก</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Checkpoint Tutorial Top Banner (Non-blocking) -->
+  <div id="tip-modal">
+    <div class="tip-card">
+      <div class="tip-icon" id="tip-icon">💡</div>
+      <div class="tip-text-wrap">
+        <h3 class="tip-title" id="tip-title">คำแนะนำ Checkpoint</h3>
+        <p class="tip-body" id="tip-body">ระวังคนเดินสวน ให้เบรกก่อนทางโค้ง</p>
+      </div>
+      <button class="tip-close-btn" id="btn-tip-ok" title="ปิด">✕</button>
     </div>
   </div>
 
@@ -620,7 +733,7 @@
       <div class="xray-preview-wrap" id="xray-preview-wrap">
         <canvas id="radiograph-canvas" width="240" height="200"></canvas>
         <div class="xray-feedback" id="xray-feedback"></div>
-        <button class="btn-primary" id="btn-xray-next" style="width:100%; display:none;">ดูสรุปคะแนนภารกิจ →</button>
+        <button class="btn-primary" id="btn-xray-next" style="width:100%; display:none;">ดำเนินการต่อ →</button>
       </div>
     </div>
   </div>
@@ -631,25 +744,46 @@
       <div class="brand-tag">🏥 3D RADIOLOGIC TECHNOLOGY SIMULATION</div>
       <h1 class="title">Portable X-Ray Rush</h1>
       <p class="subtitle">
-        ภารกิจเอกซเรย์ถึงเตียงผู้ป่วย! สวมบทบาทนักรังสีเทคนิค เข็นเครื่อง Portable X-Ray จากแผนกรังสีฝ่าดงอุปสรรคผ่าน Corridor A → OPD → ER → Corridor B ไปยังเตียงผู้ป่วยเป้าหมายที่ Ward พร้อมจัดท่าและตั้งค่า kVp / mAs ถ่ายภาพให้แม่นยำ
+        ภารกิจเอกซเรย์ถึงเตียงผู้ป่วย! สวมบทบาทนักรังสีเทคนิค เข็นเครื่อง Portable X-Ray จากแผนกรังสีฝ่าดงอุปสรรคไปยังเตียงเป้าหมายที่ Ward พร้อมจัดท่าและตั้งค่า kVp / mAs ถ่ายภาพให้แม่นยำ
       </p>
 
-      <div style="font-size:13px; font-weight:700; color:var(--cyan); margin-bottom:8px;">เลือกระดับความยาก (Difficulty Level)</div>
+      <!-- Daily Case Banner -->
+      <div class="daily-card">
+        <div style="flex:1; min-width:220px;">
+          <div class="daily-badge">📅 เคสประจำวันนี้ • <span id="daily-date-txt">วันนี้</span></div>
+          <div class="daily-title" id="daily-case-title">ผู้ป่วยหายใจลำบาก — ถ่าย Chest PA ที่ Ward</div>
+          <div class="daily-desc" id="daily-case-desc">สุ่มเคสผู้ป่วยใหม่ทุกวัน ท้าทายความแม่นยำของนักรังสีเทคนิค</div>
+        </div>
+        <button class="btn-warn" id="btn-start-daily">⚡ เล่นเคสวันนี้</button>
+      </div>
+
+      <!-- 1P / 2P Mode Selector -->
+      <div style="font-size:13px; font-weight:700; color:var(--cyan); margin-bottom:6px;">เลือกโหมดการเล่น (Game Mode)</div>
+      <div class="mode-bar">
+        <button class="mode-btn selected" data-mode="1p">👤 โหมด 1 คน (Solo)</button>
+        <button class="mode-btn" data-mode="2p">👥 โหมด 2 คน (แข่งกัน 2P — เร็วกว่า & คะแนนสูงกว่า)</button>
+      </div>
+      <div class="p2-names" id="p2-names">
+        <input type="text" class="p2-input" id="input-p1" value="ผู้เล่น 1" placeholder="ชื่อผู้เล่น 1" maxlength="18" />
+        <input type="text" class="p2-input" id="input-p2" value="ผู้เล่น 2" placeholder="ชื่อผู้เล่น 2" maxlength="18" />
+      </div>
+
+      <div style="font-size:13px; font-weight:700; color:var(--cyan); margin-bottom:6px;">เลือกระดับความยาก (Difficulty Level)</div>
       <div class="level-grid" id="level-grid">
         <button class="level-card selected" data-level="1">
           <span class="level-badge lvl-easy">Level 1 • ง่าย</span>
           <div class="level-name">Ward ทั่วไป (Medicine)</div>
-          <div class="level-desc">เวลา 90 วินาที • คนเดินปานกลาง เหมาะสำหรับฝึกควบคุมเครื่อง</div>
+          <div class="level-desc">เวลา 90 วิ • เส้นทางรูปตัว L เลี้ยวขวา + ทางขึ้นลงเนิน 1 จุด</div>
         </button>
         <button class="level-card" data-level="2">
           <span class="level-badge lvl-med">Level 2 • ยากขึ้น</span>
           <div class="level-name">หอผู้ป่วยวิกฤต (ICU)</div>
-          <div class="level-desc">เวลา 75 วินาที • อุปสรรคหนาแน่นขึ้น ประตูและรถสวนเร็วขึ้น</div>
+          <div class="level-desc">เวลา 75 วิ • ทางแยกเลี้ยวซ้าย-ขวา (Z-Route) + เนินขึ้นลง 2 จุด</div>
         </button>
         <button class="level-card" data-level="3">
           <span class="level-badge lvl-hard">Level 3 • ยากที่สุด</span>
           <div class="level-name">ฉุกเฉินเร่งด่วน (ER Rush)</div>
-          <div class="level-desc">เวลา 60 วินาที • คนเยอะมาก ทางแคบเร่งด่วน ท้าทายระดับโปร!</div>
+          <div class="level-desc">เวลา 60 วิ • โค้ง S-Bend เลี้ยวขวา-ซ้าย-ขวา + เนินชัน 2 จุด!</div>
         </button>
       </div>
 
@@ -658,26 +792,41 @@
           <h3>🎮 การควบคุม (Controls)</h3>
           <ul>
             <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> หรือลูกศร : เข็นเดินหน้า/ถอยหลัง/เลี้ยว</li>
-            <li><kbd>Shift</kbd> : เร่งเข็นเร็ว (ใช้แบตมากขึ้น)</li>
-            <li><kbd>Space</kbd> : เบรกฉุกเฉิน หยุดทันที</li>
-            <li><kbd>E</kbd> : เก็บ Item ใกล้ตัว / รับใบสั่ง / เริ่มถ่ายภาพ</li>
-            <li><kbd>M</kbd> : เปิดแผนที่โรงพยาบาลขนาดใหญ่</li>
+            <li><kbd>Shift</kbd> : เร่งเข็นเร็ว • <kbd>Space</kbd> : เบรกฉุกเฉิน</li>
+            <li><kbd>E</kbd> : เก็บ Item / เริ่มถ่ายภาพ • <kbd>M</kbd> : แผนที่ใหญ่</li>
           </ul>
         </div>
         <div class="guide-box">
-          <h3>⚡ กติกา & ไอเท็ม</h3>
+          <h3>⚡ กติกา & โบนัส</h3>
           <ul>
-            <li>หลบคนเดิน รถเข็น ป้ายพื้นเปียก (ลื่น 3 วิ) และประตูอัตโนมัติ</li>
-            <li>ชนอุปสรรค: เสีย <strong>-50 คะแนน</strong>, เวลา <strong>-3 วิ</strong>, หัวใจ <strong>-1</strong></li>
-            <li>เก็บ 🔋 แบต (+20%), 🎞️ Detector (+150), 🛡️ เสื้อตะกั่ว (กันชน 1 ครั้ง), ☕ กาแฟ (วิ่งเร็ว 5 วิ), ⏳ นาฬิกา (+5 วิ)</li>
-            <li>โบนัสไม่ชนใน Checkpoint <strong>+200</strong> • ถ่ายภาพเป๊ะ <strong>+300</strong></li>
+            <li>ชนอุปสรรค: <strong>-50 คะแนน</strong>, เวลา <strong>-3 วิ</strong>, หัวใจ <strong>-1</strong></li>
+            <li>เก็บ 🔋 แบต, 🎞️ Detector, 🛡️ เสื้อตะกั่ว (กันชน 1 ครั้ง), ☕ กาแฟ, ⏳ เวลาเพิ่ม</li>
+            <li>No Collision <strong>+200</strong> • Perfect Shot <strong>+300</strong></li>
           </ul>
         </div>
       </div>
 
       <div class="btn-row">
+        <label class="tutorial-toggle">
+          <input type="checkbox" id="chk-tutorials" checked />
+          เปิดป๊อปอัประบบสอนก่อนเข้าแต่ละ Checkpoint
+        </label>
         <button class="btn-primary" id="btn-start-game">🚀 เริ่มภารกิจเอกซเรย์</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 2P Turn Handoff Modal -->
+  <div class="screen-modal" id="p2-handoff-modal">
+    <div class="modal-card" style="max-width: 520px; text-align: center;">
+      <div class="brand-tag">👥 โหมดแข่งขัน 2 คน — เปลี่ยนตาเล่น</div>
+      <h1 class="title" id="handoff-title">จบตาของผู้เล่น 1!</h1>
+      <p class="subtitle" id="handoff-sub">ส่งต่อคีย์บอร์ด/หน้าจอให้ผู้เล่น 2 เพื่อแข่งในด่านและเคสเดียวกัน!</p>
+      <div class="summary-grid" style="margin-bottom:20px;">
+        <div class="summary-stat"><div class="k">คะแนนของ <span id="h-p1-name">ผู้เล่น 1</span></div><div class="v" style="color:var(--cyan);" id="h-p1-score">0</div></div>
+        <div class="summary-stat"><div class="k">เวลาที่ใช้</div><div class="v" id="h-p1-time">0s</div></div>
+      </div>
+      <button class="btn-primary" id="btn-start-p2" style="width:100%;">🚀 เริ่มตาของผู้เล่น 2</button>
     </div>
   </div>
 
@@ -701,27 +850,38 @@
 
   <!-- Mission Complete / Game Over Summary Modal -->
   <div class="screen-modal" id="summary-modal">
-    <div class="modal-card" style="max-width: 640px;">
+    <div class="modal-card" style="max-width: 680px;">
       <div class="brand-tag" id="sum-tag">🏁 MISSION REPORT</div>
-      <div class="summary-head">
-        <div class="grade-circle" id="sum-grade">S</div>
-        <div>
-          <h1 class="title" id="sum-title" style="margin-bottom:4px;">ภารกิจสำเร็จ!</h1>
-          <p class="subtitle" id="sum-sub" style="margin:0;">คุณเข็นเครื่อง Portable X-Ray ถึงเตียงผู้ป่วยและถ่ายภาพได้สำเร็จ</p>
+
+      <!-- Solo Summary View -->
+      <div id="solo-summary-view">
+        <div class="summary-head">
+          <div class="grade-circle" id="sum-grade">S</div>
+          <div>
+            <h1 class="title" id="sum-title" style="margin-bottom:4px;">ภารกิจสำเร็จ!</h1>
+            <p class="subtitle" id="sum-sub" style="margin:0;">คุณเข็นเครื่อง Portable X-Ray ถึงเตียงผู้ป่วยและถ่ายภาพได้สำเร็จ</p>
+          </div>
         </div>
+
+        <div class="summary-grid">
+          <div class="summary-stat"><div class="k">คะแนนรวม (Total Score)</div><div class="v" style="color:var(--cyan);" id="sum-score">0</div></div>
+          <div class="summary-stat"><div class="k">เวลาที่ใช้ (Time Used)</div><div class="v" id="sum-time">0s</div></div>
+          <div class="summary-stat"><div class="k">จำนวนครั้งที่ชน</div><div class="v" id="sum-hits">0</div></div>
+          <div class="summary-stat"><div class="k">Item ที่เก็บได้</div><div class="v" id="sum-items">0</div></div>
+        </div>
+
+        <div class="guide-box" id="sum-breakdown" style="margin-bottom:18px; line-height:1.7;"></div>
       </div>
 
-      <div class="summary-grid">
-        <div class="summary-stat"><div class="k">คะแนนรวม (Total Score)</div><div class="v" style="color:var(--cyan);" id="sum-score">0</div></div>
-        <div class="summary-stat"><div class="k">เวลาที่ใช้ (Time Used)</div><div class="v" id="sum-time">0s</div></div>
-        <div class="summary-stat"><div class="k">จำนวนครั้งที่ชน</div><div class="v" id="sum-hits">0</div></div>
-        <div class="summary-stat"><div class="k">Item ที่เก็บได้</div><div class="v" id="sum-items">0</div></div>
+      <!-- 2P Head-to-Head Summary View -->
+      <div id="vs-summary-view" style="display:none;">
+        <h1 class="title" id="vs-winner-title" style="margin-bottom:4px;">🏆 ผู้ชนะคือ ผู้เล่น 1!</h1>
+        <p class="subtitle" id="vs-winner-sub">เปรียบเทียบความเร็วและคะแนนระหว่างผู้เล่นทั้งสองคน</p>
+        <div class="vs-grid" id="vs-grid"></div>
       </div>
 
-      <div class="guide-box" id="sum-breakdown" style="margin-bottom:18px; line-height:1.7;"></div>
-
-      <div class="btn-row">
-        <button class="btn-secondary" id="btn-change-level">เลือกระดับอื่น</button>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button class="btn-secondary" id="btn-change-level">กลับหน้าหลัก / เปลี่ยนโหมด</button>
         <button class="btn-primary" id="btn-play-again">🔄 เล่นอีกครั้ง</button>
       </div>
     </div>
@@ -739,7 +899,7 @@
       }
 
       // =========================================================
-      // 1. AUDIO ENGINE (Procedural Web Audio API - Zero external files)
+      // 1. AUDIO ENGINE (Procedural Web Audio API)
       // =========================================================
       const AudioFX = {
         ctx: null,
@@ -800,7 +960,7 @@
       };
 
       // =========================================================
-      // 2. LEVEL CONFIG & HOSPITAL MAP GEOMETRY
+      // 2. LEVEL CONFIG, DAILY CASES, TUTORIAL TIPS & MAP GEOMETRY
       // =========================================================
       const LEVELS = {
         1: { name: 'Ward ทั่วไป (Medicine)', time: 90, npcMult: 0.85, speedMult: 0.85, doorCycle: 7.0, targetLabel: 'Medicine Ward' },
@@ -832,40 +992,316 @@
         }
       ];
 
-      // Walkable rectangles defining the entire 3D hospital floor plan
-      const WALKABLE_ZONES = [
-        { id: 'start', name: 'START : แผนกรังสี (Radiology)', minX: -9, maxX: 9, minZ: -14, maxZ: 8 },
-        { id: 'cp1', name: 'CHECKPOINT 1 : ระเบียงกลาง (Corridor A)', minX: -5.5, maxX: 5.5, minZ: -64, maxZ: -14 },
-        { id: 'cp2', name: 'CHECKPOINT 2 : แผนกผู้ป่วยนอก (OPD)', minX: -10, maxX: 10, minZ: -104, maxZ: -64 },
-        { id: 'cp3', name: 'CHECKPOINT 3 : แผนกฉุกเฉิน (ER)', minX: -9, maxX: 9, minZ: -144, maxZ: -104 },
-        { id: 'cp4a', name: 'CHECKPOINT 4 : ระเบียงเชื่อมตึก (Corridor B)', minX: -4.0, maxX: 4.0, minZ: -180, maxZ: -144 },
-        { id: 'cp4b', name: 'CHECKPOINT 4 : ระเบียงเชื่อมตึก (โค้งหักศอก)', minX: 4.0, maxX: 44.0, minZ: -180, maxZ: -172 },
-        { id: 'finish', name: 'FINISH : Ward ผู้ป่วยใน', minX: 44.0, maxX: 66.0, minZ: -186, maxZ: -166 }
+      // Daily Case Pool (deterministic per calendar date)
+      const DAILY_CASE_POOL = [
+        {
+          title: 'ผู้ป่วยหายใจลำบาก — ถ่าย Chest PA ที่ Ward ทั่วไป',
+          desc: 'ผู้ป่วยชาย 62 ปี มีอาการเหนื่อยหอบ หายใจลำบาก แพทย์สั่ง Portable Chest PA ด่วนที่ Medicine Ward',
+          level: 1, caseId: 'chest_pa'
+        },
+        {
+          title: 'ผู้ป่วยหลังผ่าตัด — ถ่าย Chest AP Supine ที่ ICU',
+          desc: 'ผู้ป่วยหลังผ่าตัดหัวใจ นอนติดเตียงในหอผู้ป่วยวิกฤต (ICU) ต้องถ่าย Chest AP Supine เช็กท่อช่วยหายใจ',
+          level: 2, caseId: 'chest_ap'
+        },
+        {
+          title: 'ผู้ป่วยปวดท้องเฉียบพลัน — ถ่าย Abdomen ที่ ER',
+          desc: 'เคสฉุกเฉินในแผนก ER สงสัยลำไส้อุดตัน ต้องเข็นเครื่องฝ่าฝูงชนไปถ่าย Abdomen Supine ให้ทันเวลา',
+          level: 3, caseId: 'abdomen'
+        },
+        {
+          title: 'ผู้ป่วยสงสัยน้ำท่วมปอด — ถ่าย Chest AP ที่ ICU',
+          desc: 'ผู้ป่วยวิกฤตออกซิเจนตก แพทย์ขอฟิล์ม Portable Chest AP Supine ด่วนเพื่อประเมินภาวะน้ำท่วมปอด',
+          level: 2, caseId: 'chest_ap'
+        },
+        {
+          title: 'ผู้ป่วยหลังผ่าตัดช่องท้อง — ถ่าย Abdomen ที่ Ward',
+          desc: 'ติดตามอาการหลังผ่าตัดช่องท้องที่ Medicine Ward จัดลำแสงให้ตรงแนว Iliac crest และตั้ง mAs ให้พอดี',
+          level: 1, caseId: 'abdomen'
+        },
+        {
+          title: 'ผู้ป่วยอุบัติเหตุทรวงอก — ถ่าย Chest AP ที่ ER',
+          desc: 'เคส Trauma เร่งด่วนใน ER ระวังรถเข็นสวนเลนและประตูอัตโนมัติในทางแคบให้ดี!',
+          level: 3, caseId: 'chest_ap'
+        }
       ];
 
-      const CHECKPOINTS = [
-        { idx: 0, name: 'START : แผนกรังสี', x: 0, z: 0, yaw: 0 },
-        { idx: 1, name: 'CP1 : Corridor A', x: 0, z: -16, yaw: 0 },
-        { idx: 2, name: 'CP2 : OPD', x: 0, z: -66, yaw: 0 },
-        { idx: 3, name: 'CP3 : ER', x: 0, z: -106, yaw: 0 },
-        { idx: 4, name: 'CP4 : Corridor B', x: 0, z: -146, yaw: 0 }
-      ];
+      function getTodaysDailyCase() {
+        const now = new Date();
+        const seed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+        const idx = seed % DAILY_CASE_POOL.length;
+        const dateStr = now.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+        return { ...DAILY_CASE_POOL[idx], dateStr };
+      }
+      const TODAY_CASE = getTodaysDailyCase();
 
-      const TARGET_BED = { x: 58, z: -176 };
+      // Checkpoint Tutorial Tips
+      const CHECKPOINT_TIPS = {
+        0: {
+          icon: '🩻',
+          title: 'START : แผนกรังสี (Radiology)',
+          body: 'รับใบสั่งเอกซเรย์แล้ว! ใช้ WASD หรือลูกศรเข็นเครื่อง กด Shift เร่งความเร็ว และเก็บเสื้อตะกั่วระหว่างทางเพื่อได้เกราะกันชน 1 ครั้ง'
+        },
+        1: {
+          icon: '⛰️',
+          title: 'CHECKPOINT 1 : ระเบียงกลาง (Corridor A)',
+          body: 'ระวังคนเดินสวนและทางลาดขึ้นเนิน! เครื่องจะเข็นช้าลงเวลาขึ้นเนิน กด Space เบรกฉุกเฉินทันทีหากมีเด็กวิ่งตัดหน้า'
+        },
+        2: {
+          icon: '💦',
+          title: 'CHECKPOINT 2 : แผนกผู้ป่วยนอก (OPD)',
+          body: 'เข้าสู่โซน OPD ที่มีผู้ป่วยรอตรวจและญาติหยุดคุยกัน — ระวังป้ายพื้นเปียกสีเหลือง หากเหยียบจะลื่นควบคุมยาก 3 วินาที!'
+        },
+        3: {
+          icon: '🚨',
+          title: 'CHECKPOINT 3 : แผนกฉุกเฉิน (ER)',
+          body: 'เขตฉุกเฉิน! พยาบาลเข็นรถยาจะวิ่งเร็วขึ้น รักษาระยะห่างให้ดี หากไม่ชนใครเลยจะได้โบนัส No Collision +200 คะแนน'
+        },
+        4: {
+          icon: '🚧',
+          title: 'CHECKPOINT 4 : ระเบียงเชื่อมตึก (Corridor B)',
+          body: 'ระวังคนเดินสวน ให้เบรกก่อนทางโค้งหักศอก 90°! สังเกตไฟเขียวประตูอัตโนมัติและหลบรถเข็นสวนเลนในทางแคบ'
+        },
+        5: {
+          icon: '🛡️',
+          title: 'FINISH : ถึงเตียงผู้ป่วยที่ Ward แล้ว!',
+          body: 'อย่าลืมใส่เสื้อตะกั่วก่อนถ่ายภาพ! ใช้ปุ่มลูกศรเลื่อนแขนหลอดเอกซเรย์ให้ตรงกลางลำตัวผู้ป่วย แล้วปรับค่า kVp และ mAs ให้อยู่ในแถบสีเขียว'
+        }
+      };
 
-      // Smooth ramp height function in Corridor A (z from -28 to -54)
+      // =========================================================
+      // DISTINCT 3D HOSPITAL MAP LAYOUTS PER LEVEL (L1 / L2 / L3)
+      // =========================================================
+      const MAP_LAYOUTS = {
+        // Level 1: Medicine Ward — Classic L-Route (Right Turn) + 1 Hill Ramp
+        1: {
+          zones: [
+            { id: 'start', name: 'START : แผนกรังสี (Radiology)', minX: -9, maxX: 9, minZ: -14, maxZ: 8, alt: false },
+            { id: 'cp1', name: 'CHECKPOINT 1 : ระเบียงกลาง (Corridor A)', minX: -5.5, maxX: 5.5, minZ: -64, maxZ: -14, alt: false },
+            { id: 'cp2', name: 'CHECKPOINT 2 : แผนกผู้ป่วยนอก (OPD)', minX: -10, maxX: 10, minZ: -104, maxZ: -64, alt: true },
+            { id: 'cp3', name: 'CHECKPOINT 3 : แผนกฉุกเฉิน (ER)', minX: -9, maxX: 9, minZ: -144, maxZ: -104, alt: false, er: true },
+            { id: 'cp4a', name: 'CHECKPOINT 4 : ระเบียงเชื่อมตึก (Corridor B)', minX: -4.0, maxX: 4.0, minZ: -180, maxZ: -144, alt: true },
+            { id: 'cp4b', name: 'CHECKPOINT 4 : ทางเลี้ยวขวาไป Ward', minX: 4.0, maxX: 44.0, minZ: -180, maxZ: -172, alt: true },
+            { id: 'finish', name: 'FINISH : Medicine Ward', minX: 44.0, maxX: 66.0, minZ: -186, maxZ: -166, alt: false }
+          ],
+          seams: [
+            { minX: -4.65, maxX: 4.65, minZ: -16, maxZ: -12 },
+            { minX: -4.65, maxX: 4.65, minZ: -66, maxZ: -62 },
+            { minX: -8.15, maxX: 8.15, minZ: -106, maxZ: -102 },
+            { minX: -3.15, maxX: 3.15, minZ: -146, maxZ: -142 },
+            { minX: 2.5, maxX: 5.5, minZ: -179.15, maxZ: -172.85 },
+            { minX: 42.5, maxX: 45.5, minZ: -179.15, maxZ: -172.85 }
+          ],
+          ramps: [
+            { axis: 'z', start: -28, end: -54, peak: 1.1, minCross: -5.5, maxCross: 5.5 }
+          ],
+          walls: [
+            // Start
+            [0, 8.2, 18.4, 0.4], [-9.2, -3, 0.4, 22.4], [9.2, -3, 0.4, 22.4],
+            [-7.35, -14, 3.7, 0.4], [7.35, -14, 3.7, 0.4],
+            // Corridor A
+            [-5.7, -39, 0.4, 50, 0.8], [5.7, -39, 0.4, 50, 0.8],
+            // OPD
+            [-7.85, -64, 4.5, 0.4], [7.85, -64, 4.5, 0.4],
+            [-10.2, -84, 0.4, 40.4], [10.2, -84, 0.4, 40.4],
+            // ER
+            [-9.2, -124, 0.4, 40.4], [9.2, -124, 0.4, 40.4],
+            [-6.6, -144, 5.2, 0.4], [6.6, -144, 5.2, 0.4],
+            // Corridor B + Right Turn
+            [-4.2, -162, 0.4, 36.4], [4.2, -158, 0.4, 28.4], [0, -180.2, 8.8, 0.4],
+            [24, -171.8, 40, 0.4], [24, -180.2, 40, 0.4],
+            // Finish Ward
+            [43.8, -168.8, 0.4, 6.2], [43.8, -183.2, 0.4, 6.2],
+            [55, -165.8, 22.4, 0.4], [55, -186.2, 22.4, 0.4], [66.2, -176, 0.4, 20.8]
+          ],
+          guidePath: [[0, 3], [0, -176], [56, -176]],
+          checkpoints: [
+            { idx: 0, name: 'START : แผนกรังสี', x: 0, z: 0, yaw: 0 },
+            { idx: 1, name: 'CP1 : Corridor A', x: 0, z: -16, yaw: 0 },
+            { idx: 2, name: 'CP2 : OPD', x: 0, z: -66, yaw: 0 },
+            { idx: 3, name: 'CP3 : ER', x: 0, z: -106, yaw: 0 },
+            { idx: 4, name: 'CP4 : Corridor B', x: 0, z: -146, yaw: 0 }
+          ],
+          targetBed: { x: 58, z: -176, parkDx: -1.9, parkYaw: -Math.PI / 2 },
+          signs: [
+            [0, -13.5, 0, 'แผนกรังสี • RADIOLOGY', 'START — มุ่งหน้า Corridor A ↑', '#0f172a', '#22d3ee'],
+            [0, -27, 0, 'ทางลาดขึ้น-ลงเนิน • RAMP', 'เข็นช้าลงเมื่อขึ้นเนิน ระวังคนสวน', '#1e293b', '#facc15'],
+            [0, -63.5, 0, 'แผนกผู้ป่วยนอก • OPD', 'CHECKPOINT 2 — ระวังผู้ป่วยรอตรวจ', '#0f172a', '#14b8a6'],
+            [0, -103.5, 0, 'แผนกฉุกเฉิน • ER', 'CHECKPOINT 3 — เขตเร่งด่วน', '#450a0a', '#ef4444'],
+            [0, -143.5, 0, 'ระเบียงเชื่อมตึก • CORRIDOR B', 'CHECKPOINT 4 — ทางแคบ & ประตูอัตโนมัติ', '#0f172a', '#facc15'],
+            [0, -179.6, 0, 'เลี้ยวขวา → WARD', 'โค้งหักศอกไปหอผู้ป่วยใน', '#0f172a', '#22d3ee'],
+            [44.2, -176, -Math.PI / 2, 'หอผู้ป่วยใน • WARD', 'FINISH — เตียงไฟกะพริบสีเขียว', '#052e16', '#22c55e']
+          ],
+          chairRows: [[-8.2, -70, 12, 1], [8.2, -70, 12, -1]],
+          decoBeds: [[51, -169.5], [58, -169.5], [51, -182.5], [58, -182.5]],
+          mapLabels: [
+            ['START: รังสี', 11, 0], ['CP1: เนินขึ้น-ลง', 7, -38], ['CP2: OPD', 12, -84],
+            ['CP3: ER', 11, -124], ['CP4: เลี้ยวขวา', 8, -164], ['FINISH: Ward', 45, -162, '#4ade80']
+          ]
+        },
+
+        // Level 2: ICU Ward — Left-Turn & Right-Turn Z-Route + 2 Uphill/Downhill Ramps
+        2: {
+          zones: [
+            { id: 'start', name: 'START : แผนกรังสี (Radiology)', minX: -9, maxX: 9, minZ: -14, maxZ: 8, alt: false },
+            { id: 'cp1', name: 'CHECKPOINT 1 : Corridor A (เนินขึ้น-ลง #1)', minX: -5.5, maxX: 5.5, minZ: -56, maxZ: -14, alt: false },
+            { id: 'cp2', name: 'CHECKPOINT 2 : OPD (ทางแยกเลี้ยวซ้าย ←)', minX: -10, maxX: 10, minZ: -90, maxZ: -56, alt: true },
+            { id: 'cp2b', name: 'CHECKPOINT 2 : สะพานเชื่อมฝั่งตะวันตก (เนิน #2)', minX: -56, maxX: -10, minZ: -84, maxZ: -74, alt: false },
+            { id: 'cp3', name: 'CHECKPOINT 3 : แผนกฉุกเฉิน ER (เลี้ยวขวา ↑)', minX: -56, maxX: -38, minZ: -130, maxZ: -84, alt: false, er: true },
+            { id: 'cp4a', name: 'CHECKPOINT 4 : Corridor B (ทางแคบ)', minX: -51, maxX: -43, minZ: -164, maxZ: -130, alt: true },
+            { id: 'cp4b', name: 'CHECKPOINT 4 : ทางเลี้ยวซ้ายเข้า ICU ←', minX: -82, maxX: -51, minZ: -164, maxZ: -156, alt: true },
+            { id: 'finish', name: 'FINISH : หอผู้ป่วยวิกฤต (ICU Ward)', minX: -104, maxX: -82, minZ: -170, maxZ: -150, alt: false }
+          ],
+          seams: [
+            { minX: -4.65, maxX: 4.65, minZ: -16, maxZ: -12 },
+            { minX: -4.65, maxX: 4.65, minZ: -58, maxZ: -54 },
+            { minX: -12, maxX: -8, minZ: -83.15, maxZ: -74.85 },
+            { minX: -55.15, maxX: -38.85, minZ: -86, maxZ: -82 },
+            { minX: -50.15, maxX: -43.85, minZ: -132, maxZ: -128 },
+            { minX: -53, maxX: -49, minZ: -163.15, maxZ: -156.85 },
+            { minX: -84, maxX: -80, minZ: -163.15, maxZ: -156.85 }
+          ],
+          ramps: [
+            { axis: 'z', start: -22, end: -48, peak: 1.2, minCross: -5.5, maxCross: 5.5 },
+            { axis: 'x', start: -18, end: -42, peak: 1.15, minCross: -84, maxCross: -74 }
+          ],
+          walls: [
+            // Start
+            [0, 8.2, 18.4, 0.4], [-9.2, -3, 0.4, 22.4], [9.2, -3, 0.4, 22.4],
+            [-7.35, -14, 3.7, 0.4], [7.35, -14, 3.7, 0.4],
+            // Corridor A
+            [-5.7, -35, 0.4, 42, 0.9], [5.7, -35, 0.4, 42, 0.9],
+            // OPD (with left exit at x=-10, z[-84,-74])
+            [-7.85, -56, 4.5, 0.4], [7.85, -56, 4.5, 0.4],
+            [10.2, -73, 0.4, 34.4], [0, -90.2, 20.4, 0.4],
+            [-10.2, -65, 0.4, 18.2], [-10.2, -87, 0.4, 6.2],
+            // West Bridge (cp2b: x[-56,-10], z[-84,-74], north opens at x[-56,-38])
+            [-33, -73.8, 46.4, 0.4, 0.9], [-24, -84.2, 28.4, 0.4, 0.9], [-56.2, -79, 0.4, 10.4],
+            // ER North Wing (x[-56,-38], z[-130,-84])
+            [-56.2, -107, 0.4, 46.4], [-37.8, -107, 0.4, 46.4],
+            [-53.6, -130, 5.2, 0.4], [-40.4, -130, 5.2, 0.4],
+            // Corridor B (x[-51,-43], z[-164,-130]) + Left Turn (x[-82,-51], z[-164,-156])
+            [-42.8, -147, 0.4, 34.4], [-51.2, -143, 0.4, 26.4], [-47, -164.2, 8.8, 0.4],
+            [-66.5, -155.8, 31.4, 0.4], [-66.5, -164.2, 31.4, 0.4],
+            // Finish ICU Ward (x[-104,-82], z[-170,-150])
+            [-81.8, -152.8, 0.4, 6.2], [-81.8, -167.2, 0.4, 6.2],
+            [-93, -149.8, 22.4, 0.4], [-93, -170.2, 22.4, 0.4], [-104.2, -160, 0.4, 20.8]
+          ],
+          guidePath: [[0, 3], [0, -79], [-47, -79], [-47, -160], [-94, -160]],
+          checkpoints: [
+            { idx: 0, name: 'START : แผนกรังสี', x: 0, z: 0, yaw: 0 },
+            { idx: 1, name: 'CP1 : Corridor A', x: 0, z: -16, yaw: 0 },
+            { idx: 2, name: 'CP2 : OPD (เลี้ยวซ้าย)', x: 0, z: -58, yaw: 0 },
+            { idx: 3, name: 'CP3 : ER (เลี้ยวขวา)', x: -47, z: -86, yaw: 0 },
+            { idx: 4, name: 'CP4 : Corridor B (เลี้ยวซ้าย)', x: -47, z: -132, yaw: 0 }
+          ],
+          targetBed: { x: -96, z: -160, parkDx: 1.9, parkYaw: Math.PI / 2 },
+          signs: [
+            [0, -13.5, 0, 'แผนกรังสี • RADIOLOGY', 'START — ภารกิจ ICU ด่าน Z-Route ↑', '#0f172a', '#22d3ee'],
+            [0, -21, 0, 'เนินขึ้น-ลง #1 • RAMP', 'ระวังความเร็วเมื่อขึ้น-ลงเนิน', '#1e293b', '#facc15'],
+            [0, -89.6, 0, '← เลี้ยวซ้าย • ทางแยก OPD', 'มุ่งหน้าสะพานเชื่อมฝั่งตะวันตก ←', '#0f172a', '#14b8a6'],
+            [-17, -79, Math.PI / 2, 'เนินขึ้น-ลง #2 • BRIDGE', 'ทางลาดข้ามตึกไปแผนก ER', '#1e293b', '#facc15'],
+            [-55.6, -79, Math.PI / 2, 'เลี้ยวขวา → ER ฉุกเฉิน', 'CHECKPOINT 3 — เขตเร่งด่วน', '#450a0a', '#ef4444'],
+            [-47, -129.5, 0, 'CORRIDOR B • ทางแคบ', 'CHECKPOINT 4 — ประตูอัตโนมัติ', '#0f172a', '#facc15'],
+            [-47, -163.6, 0, '← เลี้ยวซ้าย • ICU WARD', 'โค้งหักศอกซ้ายไปเตียงวิกฤต', '#052e16', '#22c55e']
+          ],
+          chairRows: [[8.2, -62, 10, -1]],
+          decoBeds: [[-89, -153.5], [-96, -153.5], [-89, -166.5], [-96, -166.5]],
+          mapLabels: [
+            ['START', 10, 0], ['เนิน #1', 7, -34], ['← เลี้ยวซ้าย OPD', -8, -94],
+            ['เนิน #2', -34, -68], ['ER ↑', -36, -108], ['FINISH: ICU', -102, -145, '#4ade80']
+          ]
+        },
+
+        // Level 3: ER Rush — S-Bend Zigzag (Right -> Left -> Left -> Right) + 2 Steep Slopes
+        3: {
+          zones: [
+            { id: 'start', name: 'START : แผนกรังสี (Radiology)', minX: -9, maxX: 9, minZ: -14, maxZ: 8, alt: false },
+            { id: 'cp1a', name: 'CHECKPOINT 1 : ทางแยกเลี้ยวขวา →', minX: -5.5, maxX: 5.5, minZ: -42, maxZ: -14, alt: false },
+            { id: 'cp1b', name: 'CHECKPOINT 1 : สะพานเนินชัน #1 (East)', minX: 5.5, maxX: 56, minZ: -42, maxZ: -32, alt: false },
+            { id: 'cp2', name: 'CHECKPOINT 2 : OPD ตะวันออก (เลี้ยวซ้าย ↑)', minX: 38, maxX: 56, minZ: -84, maxZ: -42, alt: true },
+            { id: 'cp3', name: 'CHECKPOINT 3 : ER ฉุกเฉิน (ทางแยกเลี้ยวซ้าย ←)', minX: 38, maxX: 56, minZ: -120, maxZ: -84, alt: false, er: true },
+            { id: 'cp3b', name: 'CHECKPOINT 3 : ทางลาดข้ามตึก #2 (West)', minX: -10, maxX: 38, minZ: -118, maxZ: -108, alt: false },
+            { id: 'cp4a', name: 'CHECKPOINT 4 : Corridor B (ทางแคบ)', minX: -10, maxX: -2, minZ: -156, maxZ: -118, alt: true },
+            { id: 'cp4b', name: 'CHECKPOINT 4 : โค้งขวาเข้า Trauma Ward →', minX: -2, maxX: 26, minZ: -156, maxZ: -148, alt: true },
+            { id: 'finish', name: 'FINISH : Emergency Trauma Ward', minX: 26, maxX: 48, minZ: -162, maxZ: -142, alt: false }
+          ],
+          seams: [
+            { minX: -4.65, maxX: 4.65, minZ: -16, maxZ: -12 },
+            { minX: 3.5, maxX: 7.5, minZ: -41.15, maxZ: -32.85 },
+            { minX: 38.85, maxX: 55.15, minZ: -44, maxZ: -40 },
+            { minX: 38.85, maxX: 55.15, minZ: -86, maxZ: -82 },
+            { minX: 36, maxX: 40, minZ: -117.15, maxZ: -108.85 },
+            { minX: -9.15, maxX: -2.85, minZ: -120, maxZ: -116 },
+            { minX: -4, maxX: 0, minZ: -155.15, maxZ: -148.85 },
+            { minX: 24, maxX: 28, minZ: -155.15, maxZ: -148.85 }
+          ],
+          ramps: [
+            { axis: 'x', start: 13, end: 36, peak: 1.35, minCross: -42, maxCross: -32 },
+            { axis: 'x', start: 29, end: 5, peak: 1.35, minCross: -118, maxCross: -108 }
+          ],
+          walls: [
+            // Start
+            [0, 8.2, 18.4, 0.4], [-9.2, -3, 0.4, 22.4], [9.2, -3, 0.4, 22.4],
+            [-7.35, -14, 3.7, 0.4], [7.35, -14, 3.7, 0.4],
+            // cp1a (x[-5.5,5.5], z[-42,-14], right exit at x=5.5, z[-42,-32])
+            [-5.7, -28, 0.4, 28.4], [5.7, -23, 0.4, 18.4], [0, -42.2, 11.4, 0.4],
+            // cp1b (x[5.5,56], z[-42,-32], north opens at x[38,56])
+            [30.75, -31.8, 50.8, 0.4, 1.0], [21.75, -42.2, 32.8, 0.4, 1.0], [56.2, -37, 0.4, 10.4],
+            // cp2 + cp3 (x[38,56], z[-120,-42], left exit at x=38, z[-118,-108])
+            [56.2, -81, 0.4, 78.4], [37.8, -75, 0.4, 66.4], [47, -120.2, 18.4, 0.4],
+            // cp3b (x[-10,38], z[-118,-108], north opens at x[-10,-2])
+            [14, -107.8, 48.4, 0.4, 1.0], [18, -118.2, 40.4, 0.4, 1.0], [-10.2, -113, 0.4, 10.4],
+            // cp4a (x[-10,-2], z[-156,-118], right exit at x=-2, z[-156,-148])
+            [-10.2, -137, 0.4, 38.4], [-1.8, -133, 0.4, 30.4], [-6, -156.2, 8.8, 0.4],
+            // cp4b (x[-2,26], z[-156,-148])
+            [12, -147.8, 28.4, 0.4], [12, -156.2, 28.4, 0.4],
+            // Finish Trauma Ward (x[26,48], z[-162,-142])
+            [25.8, -144.8, 0.4, 6.2], [25.8, -159.2, 0.4, 6.2],
+            [37, -141.8, 22.4, 0.4], [37, -162.2, 22.4, 0.4], [48.2, -152, 0.4, 20.8]
+          ],
+          guidePath: [[0, 3], [0, -37], [47, -37], [47, -113], [-6, -113], [-6, -152], [38, -152]],
+          checkpoints: [
+            { idx: 0, name: 'START : แผนกรังสี', x: 0, z: 0, yaw: 0 },
+            { idx: 1, name: 'CP1 : ทางแยกขวา & เนินชัน #1', x: 0, z: -16, yaw: 0 },
+            { idx: 2, name: 'CP2 : OPD ตะวันออก', x: 47, z: -46, yaw: 0 },
+            { idx: 3, name: 'CP3 : ER ฉุกเฉิน (เลี้ยวซ้าย)', x: 47, z: -86, yaw: 0 },
+            { idx: 4, name: 'CP4 : Corridor B (โค้งขวา)', x: -6, z: -122, yaw: 0 }
+          ],
+          targetBed: { x: 40, z: -152, parkDx: -1.9, parkYaw: -Math.PI / 2 },
+          signs: [
+            [0, -13.5, 0, 'แผนกรังสี • RADIOLOGY', 'ER RUSH — เส้นทาง S-Bend สุดโหด!', '#450a0a', '#ef4444'],
+            [0, -41.6, 0, 'เลี้ยวขวา → สะพานเนินชัน #1', 'เตรียมขึ้นเนินชันไปฝั่งตะวันออก →', '#1e293b', '#facc15'],
+            [55.6, -37, -Math.PI / 2, '← เลี้ยวซ้าย • OPD ตะวันออก', 'CHECKPOINT 2 — ระวังคนไข้หนาแน่น', '#0f172a', '#14b8a6'],
+            [47, -84, 0, 'แผนกฉุกเฉิน • ER RUSH', 'CHECKPOINT 3 — เตรียมเลี้ยวซ้าย', '#450a0a', '#ef4444'],
+            [47, -119.6, 0, '← เลี้ยวซ้าย • เนินชัน #2', 'ข้ามสะพานฝั่งตะวันตก + ประตูอัตโนมัติ', '#1e293b', '#facc15'],
+            [-6, -155.6, 0, 'เลี้ยวขวา → TRAUMA WARD', 'FINISH — เตียงฉุกเฉินไฟสีเขียว', '#052e16', '#22c55e']
+          ],
+          chairRows: [[54.2, -48, 12, -1]],
+          decoBeds: [[33, -145.5], [40, -145.5], [33, -158.5], [40, -158.5]],
+          mapLabels: [
+            ['START', -8, 12], ['เนินชัน #1 →', 16, -27], ['OPD / ER ↑', 57, -76],
+            ['← เนินชัน #2', 8, -103], ['FINISH: ER Ward', 28, -137, '#4ade80']
+          ]
+        }
+      };
+
+      let currentMap = MAP_LAYOUTS[1];
+      let TARGET_BED = currentMap.targetBed;
+
       function getFloorHeight(x, z) {
-        if (Math.abs(x) <= 6 && z <= -28 && z >= -54) {
-          if (z >= -38) {
-            // Going uphill from z=-28 (y=0) to z=-38 (y=1.1)
-            return ((z - (-28)) / (-10)) * 1.1;
-          } else if (z >= -44) {
-            // Flat upper bridge
-            return 1.1;
-          } else {
-            // Going downhill from z=-44 (y=1.1) to z=-54 (y=0)
-            return (1 - ((z - (-44)) / (-10))) * 1.1;
-          }
+        for (let i = 0; i < currentMap.ramps.length; i++) {
+          const r = currentMap.ramps[i];
+          const primary = r.axis === 'z' ? z : x;
+          const cross = r.axis === 'z' ? x : z;
+          if (cross < r.minCross - 0.5 || cross > r.maxCross + 0.5) continue;
+          const lo = Math.min(r.start, r.end);
+          const hi = Math.max(r.start, r.end);
+          if (primary < lo || primary > hi) continue;
+          const t = (primary - lo) / (hi - lo); // 0..1
+          if (t < 0.38) return (t / 0.38) * r.peak;
+          if (t <= 0.62) return r.peak;
+          return ((1 - t) / 0.38) * r.peak;
         }
         return 0;
       }
@@ -877,36 +1313,46 @@
       }
 
       function isInsideWalkable(x, z, pad = 0.85) {
-        // Check each zone with padding, allowing seamless transitions across shared edges
-        for (let i = 0; i < WALKABLE_ZONES.length; i++) {
-          const r = WALKABLE_ZONES[i];
+        for (let i = 0; i < currentMap.zones.length; i++) {
+          const r = currentMap.zones[i];
           if (x >= r.minX + pad && x <= r.maxX - pad && z >= r.minZ + pad && z <= r.maxZ - pad) {
             return true;
           }
         }
-        // Check seam bridges between connected zones so player doesn't snag on boundary padding
-        if (Math.abs(x) <= 4.65 && z <= -12 && z >= -16) return true;
-        if (Math.abs(x) <= 4.65 && z <= -62 && z >= -66) return true;
-        if (Math.abs(x) <= 8.15 && z <= -102 && z >= -106) return true;
-        if (Math.abs(x) <= 3.15 && z <= -142 && z >= -146) return true;
-        if (x >= 2.5 && x <= 5.5 && z <= -172.85 && z >= -179.15) return true;
-        if (x >= 42.5 && x <= 45.5 && z <= -172.85 && z >= -179.15) return true;
+        for (let i = 0; i < currentMap.seams.length; i++) {
+          const s = currentMap.seams[i];
+          if (x >= s.minX && x <= s.maxX && z >= s.minZ && z <= s.maxZ) return true;
+        }
         return false;
       }
 
       function getCurrentZoneName(x, z) {
-        for (let i = WALKABLE_ZONES.length - 1; i >= 0; i--) {
-          const r = WALKABLE_ZONES[i];
+        for (let i = currentMap.zones.length - 1; i >= 0; i--) {
+          const r = currentMap.zones[i];
           if (x >= r.minX && x <= r.maxX && z >= r.minZ && z <= r.maxZ) return r.name;
         }
         return 'โรงพยาบาล';
       }
 
       function getRemainingDistance(x, z) {
-        if (z > -176 && x < 4) {
-          return Math.max(0, Math.round((z - (-176)) + (TARGET_BED.x - x)));
+        const pts = currentMap.guidePath;
+        let bestSeg = 0, bestDistSq = Infinity, bestProjX = x, bestProjZ = z;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const [ax, az] = pts[i], [bx, bz] = pts[i + 1];
+          const abx = bx - ax, abz = bz - az;
+          const lenSq = abx * abx + abz * abz || 1;
+          const t = Math.max(0, Math.min(1, ((x - ax) * abx + (z - az) * abz) / lenSq));
+          const px = ax + abx * t, pz = az + abz * t;
+          const dSq = (x - px) * (x - px) + (z - pz) * (z - pz);
+          if (dSq < bestDistSq) {
+            bestDistSq = dSq; bestSeg = i; bestProjX = px; bestProjZ = pz;
+          }
         }
-        return Math.max(0, Math.round(Math.hypot(TARGET_BED.x - x, TARGET_BED.z - z)));
+        let rem = Math.hypot(pts[bestSeg + 1][0] - bestProjX, pts[bestSeg + 1][1] - bestProjZ);
+        for (let i = bestSeg + 1; i < pts.length - 1; i++) {
+          rem += Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+        }
+        return Math.max(0, Math.round(rem));
       }
 
       // =========================================================
@@ -932,7 +1378,6 @@
 
       const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 180);
 
-      // Lighting: bright futuristic hospital look
       const hemiLight = new THREE.HemisphereLight(0xe0f7fa, 0x1e293b, 0.95);
       scene.add(hemiLight);
 
@@ -946,14 +1391,12 @@
       const playerSpot = new THREE.PointLight(0x22d3ee, 0.65, 22);
       scene.add(playerSpot);
 
-      // Shared materials
       const MAT = {
         floor: new THREE.MeshStandardMaterial({ color: 0xeaf2f8, roughness: 0.42, metalness: 0.05 }),
         floorAlt: new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.48 }),
         wall: new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.65 }),
         wallTrim: new THREE.MeshStandardMaterial({ color: 0x0d9488, roughness: 0.35 }),
         wallNavy: new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.45 }),
-        ceiling: new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.8 }),
         lightPanel: new THREE.MeshBasicMaterial({ color: 0xe0f2fe }),
         guideLine: new THREE.MeshBasicMaterial({ color: 0x06b6d4 }),
         guideArrow: new THREE.MeshBasicMaterial({ color: 0x22d3ee }),
@@ -966,11 +1409,390 @@
         scrubTeal: new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.55 }),
         scrubBlue: new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.55 }),
         apronNavy: new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.45 }),
-        white: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 }),
-        greenGlow: new THREE.MeshBasicMaterial({ color: 0x22c55e })
+        white: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 })
       };
 
-      // Helper: create Thai/English CanvasTexture sign
+      // =========================================================
+      // LIFELIKE 3D HUMANOID CHARACTER BUILDER
+      // =========================================================
+      const SKIN_TONES = [0xf6c9a5, 0xe8b48f, 0xd99b72, 0xf2c29b, 0xc88d65];
+      const HAIR_COLORS = [0x1a1a1f, 0x2c1e16, 0x3f2a1d, 0x1f2937, 0x94a3b8];
+
+      function createHumanCharacter(opts = {}) {
+        const role = opts.role || 'patient';
+        const scale = opts.scale || (role === 'kid' ? 0.68 : 1.0);
+        const skinMat = new THREE.MeshStandardMaterial({ color: opts.skinColor || SKIN_TONES[0], roughness: 0.58 });
+        const shirtMat = new THREE.MeshStandardMaterial({ color: opts.shirtColor || 0x0f766e, roughness: 0.62 });
+        const pantsMat = new THREE.MeshStandardMaterial({ color: opts.pantsColor || 0x1e293b, roughness: 0.7 });
+        const hairMat = new THREE.MeshStandardMaterial({ color: opts.hairColor || 0x1a1a1f, roughness: 0.68 });
+        const shoeMat = new THREE.MeshStandardMaterial({ color: opts.shoeColor || 0xf1f5f9, roughness: 0.45 });
+        const soleMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.8 });
+        const eyeWhiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        const eyeIrisMat = new THREE.MeshBasicMaterial({ color: 0x111827 });
+
+        const root = new THREE.Group();
+        root.scale.setScalar(scale);
+
+        // --- LEGS (Hip Pivots at y = 0.84) ---
+        function makeLeg(side) {
+          const hip = new THREE.Group();
+          hip.position.set(side * 0.115, 0.84, 0);
+
+          const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.072, 0.42, 12), pantsMat);
+          thigh.position.y = -0.21;
+          thigh.castShadow = true;
+          hip.add(thigh);
+
+          const knee = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 10), pantsMat);
+          knee.position.y = -0.42;
+          hip.add(knee);
+
+          const calfGroup = new THREE.Group();
+          calfGroup.position.y = -0.42;
+          hip.add(calfGroup);
+
+          const calfMat = role === 'kid' ? skinMat : pantsMat;
+          const calf = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.052, 0.36, 12), calfMat);
+          calf.position.y = -0.18;
+          calf.castShadow = true;
+          calfGroup.add(calf);
+
+          // Sculpted Sneaker Shoe
+          const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.075, 0.22), shoeMat);
+          shoe.position.set(0, -0.38, -0.045);
+          calfGroup.add(shoe);
+          const sole = new THREE.Mesh(new THREE.BoxGeometry(0.116, 0.022, 0.23), soleMat);
+          sole.position.set(0, -0.415, -0.045);
+          calfGroup.add(sole);
+
+          return { hip, calfGroup };
+        }
+
+        const leftLegObj = makeLeg(-1);
+        const rightLegObj = makeLeg(1);
+        root.add(leftLegObj.hip);
+        root.add(rightLegObj.hip);
+
+        // --- PELVIS & TAPERED TORSO ---
+        const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.17, 0.16, 14), pantsMat);
+        pelvis.scale.set(1.15, 1, 0.72);
+        pelvis.position.y = 0.88;
+        root.add(pelvis);
+
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.205, 0.175, 0.48, 14), shirtMat);
+        torso.scale.set(1.18, 1, 0.68);
+        torso.position.y = 1.18;
+        torso.castShadow = true;
+        root.add(torso);
+
+        // V-neck collar detail
+        const collar = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.018, 8, 16), MAT.white);
+        collar.rotation.x = Math.PI / 2 + 0.18;
+        collar.position.set(0, 1.41, -0.02);
+        root.add(collar);
+
+        // Role-specific torso clothing & accessories
+        if (role === 'tech') {
+          // Detailed Lead Apron + Thyroid Shield + Waist Belt + ID Badge + TLD Clip
+          const apronBody = new THREE.Mesh(new THREE.CylinderGeometry(0.218, 0.195, 0.56, 14), MAT.apronNavy);
+          apronBody.scale.set(1.16, 1, 0.74);
+          apronBody.position.y = 1.07;
+          apronBody.castShadow = true;
+          root.add(apronBody);
+
+          // Apron teal trim & waist strap with buckle
+          const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.215, 0.215, 0.055, 14), MAT.wallTrim);
+          belt.scale.set(1.18, 1, 0.77);
+          belt.position.y = 0.96;
+          root.add(belt);
+          const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.065, 0.04), MAT.darkMetal);
+          buckle.position.set(0, 0.96, -0.17);
+          root.add(buckle);
+
+          // Shoulder straps
+          [-0.12, 0.12].forEach(sx => {
+            const strap = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.16, 0.22), MAT.apronNavy);
+            strap.position.set(sx, 1.38, 0);
+            root.add(strap);
+          });
+
+          // Thyroid Shield Collar
+          const thyroid = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.105, 0.085, 14), MAT.apronNavy);
+          thyroid.position.set(0, 1.45, -0.01);
+          root.add(thyroid);
+
+          // Photo ID Badge + Lanyard + TLD Dosimeter
+          const badge = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.115, 0.018), MAT.white);
+          badge.position.set(0.11, 1.24, -0.165);
+          root.add(badge);
+          const badgePhoto = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.022), MAT.guideLine);
+          badgePhoto.position.set(0.11, 1.255, -0.168);
+          root.add(badgePhoto);
+          const tld = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.055, 0.02), MAT.warnYellow);
+          tld.position.set(-0.11, 1.34, -0.162);
+          root.add(tld);
+        } else if (role === 'nurse') {
+          // Nurse teal collar trim + stethoscope
+          const steth = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.014, 8, 18, Math.PI * 1.25), MAT.darkMetal);
+          steth.rotation.x = Math.PI / 2 - 0.35;
+          steth.rotation.z = -Math.PI * 0.12;
+          steth.position.set(0, 1.37, -0.06);
+          root.add(steth);
+          const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.02), MAT.wallTrim);
+          pocket.position.set(-0.1, 1.22, -0.145);
+          root.add(pocket);
+        } else if (role === 'doctor') {
+          // White knee-length Lab Coat + Dress Tie + Stethoscope + ID Badge
+          const coatSkirt = new THREE.Mesh(new THREE.CylinderGeometry(0.205, 0.23, 0.44, 14), MAT.white);
+          coatSkirt.scale.set(1.18, 1, 0.72);
+          coatSkirt.position.y = 0.78;
+          coatSkirt.castShadow = true;
+          root.add(coatSkirt);
+          const tie = new THREE.Mesh(
+            new THREE.BoxGeometry(0.048, 0.28, 0.02),
+            new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.5 })
+          );
+          tie.position.set(0, 1.22, -0.145);
+          root.add(tie);
+          const steth = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.015, 8, 18, Math.PI * 1.3), MAT.darkMetal);
+          steth.rotation.x = Math.PI / 2 - 0.32;
+          steth.rotation.z = -Math.PI * 0.15;
+          steth.position.set(0, 1.38, -0.06);
+          root.add(steth);
+          const docBadge = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 0.018), MAT.guideLine);
+          docBadge.position.set(0.12, 1.24, -0.148);
+          root.add(docBadge);
+        } else if (role === 'porter') {
+          // Hospital Porter reflective safety stripe + ID badge
+          const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.208, 0.195, 0.07, 14), MAT.warnYellow);
+          stripe.scale.set(1.19, 1, 0.7);
+          stripe.position.y = 1.12;
+          root.add(stripe);
+          const pBadge = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 0.018), MAT.white);
+          pBadge.position.set(-0.11, 1.28, -0.148);
+          root.add(pBadge);
+        } else if (role === 'kid') {
+          // Cute backpack
+          const pack = new THREE.Mesh(
+            new THREE.BoxGeometry(0.26, 0.32, 0.14),
+            new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.6 })
+          );
+          pack.position.set(0, 1.18, 0.18);
+          root.add(pack);
+        } else if (role === 'relative' && opts.hasBag) {
+          const bag = new THREE.Mesh(
+            new THREE.BoxGeometry(0.1, 0.22, 0.26),
+            new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.65 })
+          );
+          bag.position.set(0.26, 0.94, 0.02);
+          root.add(bag);
+        }
+
+        // --- ARMS (Shoulder Pivots at y = 1.36) ---
+        function makeArm(side) {
+          const shoulder = new THREE.Group();
+          shoulder.position.set(side * 0.265, 1.36, 0);
+
+          const deltoid = new THREE.Mesh(new THREE.SphereGeometry(0.072, 10, 10), shirtMat);
+          shoulder.add(deltoid);
+
+          const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.05, 0.25, 10), shirtMat);
+          upperArm.position.y = -0.13;
+          upperArm.castShadow = true;
+          shoulder.add(upperArm);
+
+          const elbow = new THREE.Group();
+          elbow.position.y = -0.26;
+          shoulder.add(elbow);
+
+          const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.038, 0.24, 10), skinMat);
+          forearm.position.y = -0.12;
+          forearm.castShadow = true;
+          elbow.add(forearm);
+
+          const hand = new THREE.Mesh(new THREE.SphereGeometry(0.046, 10, 10), skinMat);
+          hand.scale.set(0.85, 1.15, 0.7);
+          hand.position.y = -0.26;
+          elbow.add(hand);
+
+          return { shoulder, elbow };
+        }
+
+        const leftArmObj = makeArm(-1);
+        const rightArmObj = makeArm(1);
+        root.add(leftArmObj.shoulder);
+        root.add(rightArmObj.shoulder);
+
+        // --- NECK & SCULPTED REALISTIC HEAD ---
+        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.068, 0.12, 12), skinMat);
+        neck.position.y = 1.46;
+        root.add(neck);
+
+        const headGroup = new THREE.Group();
+        headGroup.position.set(0, 1.62, 0);
+        root.add(headGroup);
+
+        // Oval cranial + jaw shape
+        const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.155, 18, 16), skinMat);
+        headMesh.scale.set(0.92, 1.08, 0.96);
+        headMesh.castShadow = true;
+        headGroup.add(headMesh);
+
+        // Ears
+        [-0.142, 0.142].forEach(ex => {
+          const ear = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), skinMat);
+          ear.scale.set(0.55, 1.15, 0.75);
+          ear.position.set(ex, -0.01, 0.01);
+          headGroup.add(ear);
+        });
+
+        // Subtle Nose
+        const nose = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.045, 8), skinMat);
+        nose.rotation.x = -Math.PI / 2;
+        nose.position.set(0, -0.015, -0.155);
+        headGroup.add(nose);
+
+        // Eyes & Eyebrows (facing -Z)
+        [-0.052, 0.052].forEach(ex => {
+          const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 10), eyeWhiteMat);
+          sclera.scale.set(1.1, 0.82, 0.5);
+          sclera.position.set(ex, 0.025, -0.136);
+          headGroup.add(sclera);
+
+          const iris = new THREE.Mesh(new THREE.SphereGeometry(0.013, 8, 8), eyeIrisMat);
+          iris.position.set(ex, 0.025, -0.145);
+          headGroup.add(iris);
+
+          const brow = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.012, 0.012), hairMat);
+          brow.position.set(ex, 0.062, -0.138);
+          headGroup.add(brow);
+        });
+
+        // Surgical Face Mask or Natural Mouth
+        if (opts.mask) {
+          const maskMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, roughness: 0.65 });
+          const mask = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.095, 0.065), maskMat);
+          mask.position.set(0, -0.055, -0.132);
+          headGroup.add(mask);
+        } else {
+          const mouth = new THREE.Mesh(
+            new THREE.BoxGeometry(0.055, 0.014, 0.012),
+            new THREE.MeshStandardMaterial({ color: 0xb95c5c, roughness: 0.5 })
+          );
+          mouth.position.set(0, -0.075, -0.142);
+          headGroup.add(mouth);
+        }
+
+        // Realistic Hairstyles
+        const hairStyle = opts.hairStyle || 'short';
+        const hairCap = new THREE.Mesh(
+          new THREE.SphereGeometry(0.162, 16, 14, 0, Math.PI * 2, 0, Math.PI * 0.58),
+          hairMat
+        );
+        hairCap.scale.set(0.95, 1.08, 1.0);
+        hairCap.position.set(0, 0.015, 0.012);
+        headGroup.add(hairCap);
+
+        // Front bangs / fringe
+        const bangs = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.055, 0.06), hairMat);
+        bangs.position.set(0, 0.11, -0.11);
+        bangs.rotation.x = 0.25;
+        headGroup.add(bangs);
+
+        if (hairStyle === 'bun') {
+          const bun = new THREE.Mesh(new THREE.SphereGeometry(0.072, 12, 12), hairMat);
+          bun.position.set(0, 0.05, 0.175);
+          headGroup.add(bun);
+        } else if (hairStyle === 'ponytail') {
+          const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.025, 0.22, 10), hairMat);
+          tail.position.set(0, -0.04, 0.18);
+          tail.rotation.x = 0.35;
+          headGroup.add(tail);
+        } else if (hairStyle === 'bob') {
+          [-0.135, 0.135].forEach(hx => {
+            const sideHair = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.2, 0.16), hairMat);
+            sideHair.position.set(hx, -0.04, 0.02);
+            headGroup.add(sideHair);
+          });
+          const backHair = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.22, 0.07), hairMat);
+          backHair.position.set(0, -0.05, 0.135);
+          headGroup.add(backHair);
+        }
+
+        // Nurse cap on top of head
+        if (role === 'nurse') {
+          const cap = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.065, 0.05), MAT.white);
+          cap.position.set(0, 0.195, 0.01);
+          headGroup.add(cap);
+          const capStripe = new THREE.Mesh(new THREE.BoxGeometry(0.162, 0.016, 0.052), MAT.wallTrim);
+          capStripe.position.set(0, 0.172, 0.01);
+          headGroup.add(capStripe);
+        }
+
+        // --- ROLE-SPECIFIC POSES ---
+        if (role === 'tech') {
+          // Arms angled forward gripping the Portable X-Ray handlebar
+          leftArmObj.shoulder.rotation.x = 0.92;
+          rightArmObj.shoulder.rotation.x = 0.92;
+          leftArmObj.elbow.rotation.x = 0.32;
+          rightArmObj.elbow.rotation.x = 0.32;
+        } else if (role === 'nurse' || role === 'porter') {
+          // Arms reaching forward to push medicine cart / stretcher (local -Z)
+          leftArmObj.shoulder.rotation.x = 0.85;
+          rightArmObj.shoulder.rotation.x = 0.85;
+          leftArmObj.elbow.rotation.x = 0.25;
+          rightArmObj.elbow.rotation.x = 0.25;
+        } else if (role === 'doctor') {
+          // Doctor holds a patient chart/clipboard in right hand while doing rounds
+          rightArmObj.shoulder.rotation.x = 0.45;
+          rightArmObj.elbow.rotation.x = 0.72;
+          const board = new THREE.Mesh(
+            new THREE.BoxGeometry(0.19, 0.25, 0.02),
+            new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 })
+          );
+          board.position.set(0, -0.27, -0.05);
+          board.rotation.x = -0.35;
+          rightArmObj.elbow.add(board);
+          const paper = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.2, 0.024), MAT.white);
+          paper.position.set(0, -0.27, -0.052);
+          paper.rotation.x = -0.35;
+          rightArmObj.elbow.add(paper);
+          // Subtle doctor eyeglasses
+          [-0.052, 0.052].forEach(gx => {
+            const lens = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.005, 6, 14), MAT.darkMetal);
+            lens.position.set(gx, 0.025, -0.156);
+            headGroup.add(lens);
+          });
+          const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.006, 0.006), MAT.darkMetal);
+          bridge.position.set(0, 0.028, -0.156);
+          headGroup.add(bridge);
+        } else if (role === 'seated_patient') {
+          // Seated pose: hips bent forward, knees bent down, hands resting on lap
+          leftLegObj.hip.rotation.x = 1.48;
+          rightLegObj.hip.rotation.x = 1.48;
+          leftLegObj.calfGroup.rotation.x = -1.48;
+          rightLegObj.calfGroup.rotation.x = -1.48;
+          leftArmObj.shoulder.rotation.x = 0.55;
+          rightArmObj.shoulder.rotation.x = 0.55;
+          leftArmObj.elbow.rotation.x = 0.7;
+          rightArmObj.elbow.rotation.x = 0.7;
+          root.position.y = -0.36;
+        } else if (role === 'lying_patient') {
+          // Lying supine on hospital bed
+          leftArmObj.shoulder.rotation.z = -0.1;
+          rightArmObj.shoulder.rotation.z = 0.1;
+        }
+
+        return {
+          group: root,
+          leftLeg: leftLegObj.hip,
+          rightLeg: rightLegObj.hip,
+          leftArm: leftArmObj.shoulder,
+          rightArm: rightArmObj.shoulder,
+          head: headGroup
+        };
+      }
+
       function makeSignTexture(title, subtitle, bgHex = '#0f172a', accentHex = '#22d3ee') {
         const c = document.createElement('canvas');
         c.width = 512; c.height = 140;
@@ -989,8 +1811,7 @@
         ctx.fillStyle = '#94a3b8';
         ctx.font = '600 24px Inter, Prompt, sans-serif';
         ctx.fillText(subtitle, 266, 108);
-        const tex = new THREE.CanvasTexture(c);
-        return tex;
+        return new THREE.CanvasTexture(c);
       }
 
       function addOverheadSign(x, z, rotY, title, sub, bg = '#0f172a', accent = '#22d3ee') {
@@ -1002,176 +1823,154 @@
         const fy = getFloorHeight(x, z);
         sign.position.set(x, fy + 4.35, z);
         sign.rotation.y = rotY;
-        scene.add(sign);
-        // Hanging rods
+        staticGroup.add(sign);
         [-2.0, 2.0].forEach(ox => {
           const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.1, 8), MAT.darkMetal);
-          rod.position.set(x + (rotY === 0 ? ox : 0), fy + 5.4, z + (rotY !== 0 ? ox : 0));
-          scene.add(rod);
+          rod.position.set(x + (Math.abs(Math.cos(rotY)) > 0.5 ? ox : 0), fy + 5.4, z + (Math.abs(Math.sin(rotY)) > 0.5 ? ox : 0));
+          staticGroup.add(rod);
         });
       }
 
       // =========================================================
-      // 4. BUILD 3D HOSPITAL ENVIRONMENT
+      // 4. BUILD 3D HOSPITAL ENVIRONMENT (DYNAMIC PER LEVEL)
       // =========================================================
       const staticGroup = new THREE.Group();
       scene.add(staticGroup);
+      const targetBedGroup = new THREE.Group();
+      scene.add(targetBedGroup);
 
       function addWall(x, y, z, w, h, d, mat = MAT.wall) {
         const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
         mesh.position.set(x, y, z);
         mesh.receiveShadow = true;
         staticGroup.add(mesh);
-        // Teal accent stripe along lower wall
         const stripe = new THREE.Mesh(new THREE.BoxGeometry(w + 0.04, 0.35, d + 0.04), MAT.wallTrim);
         stripe.position.set(x, y - h / 2 + 1.05, z);
         staticGroup.add(stripe);
       }
 
-      function buildHospitalArchitecture() {
+      function buildHospitalArchitecture(levelNum = 1) {
+        currentMap = MAP_LAYOUTS[levelNum] || MAP_LAYOUTS[1];
+        TARGET_BED = currentMap.targetBed;
+        while (staticGroup.children.length > 0) staticGroup.remove(staticGroup.children[0]);
+
         const wallH = 5.8;
 
-        // Floors for each zone (excluding the ramp segment in Corridor A which we build sloped)
-        const floorSegments = [
-          { x: 0, z: -3, w: 18, d: 22, mat: MAT.floor },        // Start Radiology
-          { x: 0, z: -21, w: 11, d: 14, mat: MAT.floor },       // Corridor A pre-ramp (-14 to -28)
-          { x: 0, z: -59, w: 11, d: 10, mat: MAT.floor },       // Corridor A post-ramp (-54 to -64)
-          { x: 0, z: -84, w: 20, d: 40, mat: MAT.floorAlt },    // OPD
-          { x: 0, z: -124, w: 18, d: 40, mat: MAT.floor },      // ER
-          { x: 0, z: -162, w: 8, d: 36, mat: MAT.floorAlt },    // Corridor B Leg 1
-          { x: 24, z: -176, w: 40, d: 8, mat: MAT.floorAlt },   // Corridor B Leg 2
-          { x: 55, z: -176, w: 22, d: 20, mat: MAT.floor }      // Finish Ward
-        ];
-        floorSegments.forEach(s => {
-          const m = new THREE.Mesh(new THREE.BoxGeometry(s.w, 0.3, s.d), s.mat);
-          m.position.set(s.x, -0.15, s.z);
+        // 1. Flat base floors for all zones
+        currentMap.zones.forEach(z => {
+          const w = z.maxX - z.minX, d = z.maxZ - z.minZ;
+          const cx = (z.minX + z.maxX) / 2, cz = (z.minZ + z.maxZ) / 2;
+          const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.3, d), z.alt ? MAT.floorAlt : MAT.floor);
+          m.position.set(cx, -0.15, cz);
           m.receiveShadow = true;
           staticGroup.add(m);
-        });
 
-        // Build sloped ramp in Corridor A (-28 to -54)
-        const rampUp = new THREE.Mesh(new THREE.BoxGeometry(11, 0.3, 10.1), MAT.floorAlt);
-        rampUp.position.set(0, 0.4, -33);
-        rampUp.rotation.x = Math.atan2(1.1, 10);
-        rampUp.receiveShadow = true;
-        staticGroup.add(rampUp);
-
-        const rampTop = new THREE.Mesh(new THREE.BoxGeometry(11, 0.3, 6.2), MAT.floorAlt);
-        rampTop.position.set(0, 0.95, -41);
-        rampTop.receiveShadow = true;
-        staticGroup.add(rampTop);
-
-        const rampDown = new THREE.Mesh(new THREE.BoxGeometry(11, 0.3, 10.1), MAT.floorAlt);
-        rampDown.position.set(0, 0.4, -49);
-        rampDown.rotation.x = -Math.atan2(1.1, 10);
-        rampDown.receiveShadow = true;
-        staticGroup.add(rampDown);
-
-        // Ramp warning yellow side strips
-        [-4.9, 4.9].forEach(rx => {
-          const strip = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.08, 10.0), MAT.warnYellow);
-          strip.position.set(rx, 0.6, -33);
-          strip.rotation.x = Math.atan2(1.1, 10);
-          staticGroup.add(strip);
-        });
-
-        // Walls for START (Radiology: x[-9,9], z[-14,8])
-        addWall(0, wallH / 2, 8.2, 18.4, wallH, 0.4);
-        addWall(-9.2, wallH / 2, -3, 0.4, wallH, 22.4);
-        addWall(9.2, wallH / 2, -3, 0.4, wallH, 22.4);
-        addWall(-7.35, wallH / 2, -14, 3.7, wallH, 0.4);
-        addWall(7.35, wallH / 2, -14, 3.7, wallH, 0.4);
-
-        // Walls for Corridor A (x[-5.5,5.5], z[-64,-14])
-        addWall(-5.7, wallH / 2 + 0.4, -39, 0.4, wallH + 0.8, 50);
-        addWall(5.7, wallH / 2 + 0.4, -39, 0.4, wallH + 0.8, 50);
-
-        // Walls for OPD (x[-10,10], z[-104,-64])
-        addWall(-7.85, wallH / 2, -64, 4.5, wallH, 0.4);
-        addWall(7.85, wallH / 2, -64, 4.5, wallH, 0.4);
-        addWall(-10.2, wallH / 2, -84, 0.4, wallH, 40.4);
-        addWall(10.2, wallH / 2, -84, 0.4, wallH, 40.4);
-
-        // Walls for ER (x[-9,9], z[-144,-104])
-        addWall(-9.2, wallH / 2, -124, 0.4, wallH, 40.4);
-        addWall(9.2, wallH / 2, -124, 0.4, wallH, 40.4);
-        addWall(-6.6, wallH / 2, -144, 5.2, wallH, 0.4);
-        addWall(6.6, wallH / 2, -144, 5.2, wallH, 0.4);
-
-        // ER Red/Yellow floor stripes
-        for (let z = -108; z >= -140; z -= 8) {
-          const s1 = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.03, 4), MAT.erRed);
-          s1.position.set(-8.4, 0.02, z);
-          staticGroup.add(s1);
-          const s2 = s1.clone();
-          s2.position.x = 8.4;
-          staticGroup.add(s2);
-        }
-
-        // Walls for Corridor B Leg 1 (x[-4,4], z[-180,-144])
-        addWall(-4.2, wallH / 2, -162, 0.4, wallH, 36.4);
-        addWall(4.2, wallH / 2, -158, 0.4, wallH, 28.4); // stops at z=-172 for right turn
-        addWall(0, wallH / 2, -180.2, 8.8, wallH, 0.4);   // dead-end corner wall
-
-        // Walls for Corridor B Leg 2 (x[4,44], z[-180,-172])
-        addWall(24, wallH / 2, -171.8, 40, wallH, 0.4);
-        addWall(24, wallH / 2, -180.2, 40, wallH, 0.4);
-
-        // Walls for FINISH Ward (x[44,66], z[-186,-166])
-        addWall(43.8, wallH / 2, -168.8, 0.4, wallH, 6.2);
-        addWall(43.8, wallH / 2, -183.2, 0.4, wallH, 6.2);
-        addWall(55, wallH / 2, -165.8, 22.4, wallH, 0.4);
-        addWall(55, wallH / 2, -186.2, 22.4, wallH, 0.4);
-        addWall(66.2, wallH / 2, -176, 0.4, wallH, 20.8);
-
-        // Ceiling Light Panels along entire route
-        for (let z = 4; z >= -176; z -= 10) {
-          const fy = getFloorHeight(0, z);
-          const panel = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.14, 4.2), MAT.lightPanel);
-          panel.position.set(0, fy + 5.75, z);
-          staticGroup.add(panel);
-        }
-        for (let x = 10; x <= 60; x += 10) {
-          const panel = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.14, 2.4), MAT.lightPanel);
-          panel.position.set(x, 5.75, -176);
-          staticGroup.add(panel);
-        }
-
-        // Guiding Blue Floor Line + Directional Chevrons
-        for (let z = 3; z >= -175; z -= 2) {
-          const fy = getFloorHeight(0, z);
-          const seg = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.03, 1.85), MAT.guideLine);
-          seg.position.set(0, fy + 0.025, z);
-          staticGroup.add(seg);
-          if (Math.abs(z) % 8 === 0) {
-            const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.85, 3), MAT.guideArrow);
-            arrow.rotation.x = -Math.PI / 2;
-            arrow.position.set(0, fy + 0.05, z - 0.5);
-            staticGroup.add(arrow);
+          // ER Red floor side stripes
+          if (z.er) {
+            for (let sz = z.maxZ - 4; sz >= z.minZ + 4; sz -= 8) {
+              const s1 = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.03, 4), MAT.erRed);
+              s1.position.set(z.minX + 0.6, 0.02, sz);
+              staticGroup.add(s1);
+              const s2 = s1.clone();
+              s2.position.x = z.maxX - 0.6;
+              staticGroup.add(s2);
+            }
           }
-        }
-        for (let x = 1; x <= 55; x += 2) {
-          const seg = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.03, 0.28), MAT.guideLine);
-          seg.position.set(x, 0.025, -176);
-          staticGroup.add(seg);
-          if (x % 8 === 1) {
-            const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.85, 3), MAT.guideArrow);
-            arrow.rotation.z = -Math.PI / 2;
-            arrow.position.set(x + 0.5, 0.05, -176);
-            staticGroup.add(arrow);
+        });
+
+        // 2. 3D Sloped Uphill & Downhill Ramps (supports both Z-axis and X-axis ramps)
+        currentMap.ramps.forEach(r => {
+          const lo = Math.min(r.start, r.end), hi = Math.max(r.start, r.end);
+          const totalLen = hi - lo;
+          const slopeLen = totalLen * 0.38;
+          const crestLen = totalLen * 0.24;
+          const crossW = r.maxCross - r.minCross;
+          const crossC = (r.minCross + r.maxCross) / 2;
+          const hyp = Math.hypot(slopeLen, r.peak);
+          const ang = Math.atan2(r.peak, slopeLen);
+
+          if (r.axis === 'z') {
+            // Side 1: lo -> lo + slopeLen (slopes up from lo toward crest)
+            const m1 = new THREE.Mesh(new THREE.BoxGeometry(crossW, 0.3, hyp), MAT.floorAlt);
+            m1.position.set(crossC, r.peak / 2 - 0.14, lo + slopeLen / 2);
+            m1.rotation.x = -ang; m1.receiveShadow = true; staticGroup.add(m1);
+            // Crest
+            const mc = new THREE.Mesh(new THREE.BoxGeometry(crossW, 0.3, crestLen + 0.3), MAT.floorAlt);
+            mc.position.set(crossC, r.peak - 0.14, lo + slopeLen + crestLen / 2);
+            mc.receiveShadow = true; staticGroup.add(mc);
+            // Side 2: hi - slopeLen -> hi (slopes down toward hi)
+            const m2 = new THREE.Mesh(new THREE.BoxGeometry(crossW, 0.3, hyp), MAT.floorAlt);
+            m2.position.set(crossC, r.peak / 2 - 0.14, hi - slopeLen / 2);
+            m2.rotation.x = ang; m2.receiveShadow = true; staticGroup.add(m2);
+            // Yellow safety side strips
+            [r.minCross + 0.4, r.maxCross - 0.4].forEach(rx => {
+              const st1 = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.08, hyp), MAT.warnYellow);
+              st1.position.set(rx, r.peak / 2 + 0.04, lo + slopeLen / 2); st1.rotation.x = -ang; staticGroup.add(st1);
+              const st2 = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.08, hyp), MAT.warnYellow);
+              st2.position.set(rx, r.peak / 2 + 0.04, hi - slopeLen / 2); st2.rotation.x = ang; staticGroup.add(st2);
+            });
+          } else {
+            // X-axis ramp (East-West bridge)
+            const m1 = new THREE.Mesh(new THREE.BoxGeometry(hyp, 0.3, crossW), MAT.floorAlt);
+            m1.position.set(lo + slopeLen / 2, r.peak / 2 - 0.14, crossC);
+            m1.rotation.z = ang; m1.receiveShadow = true; staticGroup.add(m1);
+            const mc = new THREE.Mesh(new THREE.BoxGeometry(crestLen + 0.3, 0.3, crossW), MAT.floorAlt);
+            mc.position.set(lo + slopeLen + crestLen / 2, r.peak - 0.14, crossC);
+            mc.receiveShadow = true; staticGroup.add(mc);
+            const m2 = new THREE.Mesh(new THREE.BoxGeometry(hyp, 0.3, crossW), MAT.floorAlt);
+            m2.position.set(hi - slopeLen / 2, r.peak / 2 - 0.14, crossC);
+            m2.rotation.z = -ang; m2.receiveShadow = true; staticGroup.add(m2);
+            [r.minCross + 0.4, r.maxCross - 0.4].forEach(rz => {
+              const st1 = new THREE.Mesh(new THREE.BoxGeometry(hyp, 0.08, 0.24), MAT.warnYellow);
+              st1.position.set(lo + slopeLen / 2, r.peak / 2 + 0.04, rz); st1.rotation.z = ang; staticGroup.add(st1);
+              const st2 = new THREE.Mesh(new THREE.BoxGeometry(hyp, 0.08, 0.24), MAT.warnYellow);
+              st2.position.set(hi - slopeLen / 2, r.peak / 2 + 0.04, rz); st2.rotation.z = -ang; staticGroup.add(st2);
+            });
+          }
+        });
+
+        // 3. Walls
+        currentMap.walls.forEach(w => {
+          const extraH = w[4] || 0;
+          addWall(w[0], (wallH + extraH) / 2, w[1], w[2], wallH + extraH, w[3]);
+        });
+
+        // 4. Guiding Blue Floor Line, Directional Chevrons & Ceiling Lights along guidePath
+        const pts = currentMap.guidePath;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const [ax, az] = pts[i], [bx, bz] = pts[i + 1];
+          const segLen = Math.hypot(bx - ax, bz - az);
+          const dirX = (bx - ax) / segLen, dirZ = (bz - az) / segLen;
+          const yaw = Math.atan2(dirX, dirZ);
+          for (let d = 0; d < segLen; d += 2) {
+            const sx = ax + dirX * (d + 0.9), sz = az + dirZ * (d + 0.9);
+            const fy = getFloorHeight(sx, sz);
+            const seg = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.03, 1.85), MAT.guideLine);
+            seg.position.set(sx, fy + 0.035, sz);
+            seg.rotation.y = yaw;
+            staticGroup.add(seg);
+            if (d % 8 === 0 && d > 0) {
+              const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.85, 3), MAT.guideArrow);
+              arrow.rotation.x = Math.PI / 2;
+              const holder = new THREE.Group();
+              holder.position.set(sx, fy + 0.06, sz);
+              holder.rotation.y = yaw;
+              holder.add(arrow);
+              staticGroup.add(holder);
+            }
+            if (d % 10 === 0) {
+              const panel = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.14, 4.0), MAT.lightPanel);
+              panel.position.set(sx, fy + 5.75, sz);
+              panel.rotation.y = yaw;
+              staticGroup.add(panel);
+            }
           }
         }
 
-        // Overhead Department Signs
-        addOverheadSign(0, -13.5, 0, 'แผนกรังสี • RADIOLOGY', 'START — มุ่งหน้า Corridor A ↑', '#0f172a', '#22d3ee');
-        addOverheadSign(0, -27, 0, 'ทางลาดขึ้นเนิน • RAMP', 'ระวังความเร็วเมื่อเข็นขึ้นเนิน', '#1e293b', '#facc15');
-        addOverheadSign(0, -63.5, 0, 'แผนกผู้ป่วยนอก • OPD', 'CHECKPOINT 2 — ระวังผู้ป่วยรอตรวจ', '#0f172a', '#14b8a6');
-        addOverheadSign(0, -103.5, 0, 'แผนกฉุกเฉิน • ER', 'CHECKPOINT 3 — เขตเร่งด่วน', '#450a0a', '#ef4444');
-        addOverheadSign(0, -143.5, 0, 'ระเบียงเชื่อมตึก • CORRIDOR B', 'CHECKPOINT 4 — ทางแคบ & ประตูอัตโนมัติ', '#0f172a', '#facc15');
-        addOverheadSign(0, -179.6, 0, 'เลี้ยวขวา → WARD', 'โค้งหักศอกไปหอผู้ป่วยใน', '#0f172a', '#22d3ee');
-        addOverheadSign(44.2, -176, -Math.PI / 2, 'หอผู้ป่วยใน • WARD', 'FINISH — เตียงไฟกะพริบสีเขียว', '#052e16', '#22c55e');
+        // 5. Overhead Department & Turn Signs
+        currentMap.signs.forEach(s => addOverheadSign(s[0], s[1], s[2], s[3], s[4], s[5], s[6]));
 
-        // Radiology Order Desk at START
+        // 6. Radiology Order Desk at START
         const desk = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.1, 1.4), MAT.wallNavy);
         desk.position.set(-5.8, 0.55, -2);
         staticGroup.add(desk);
@@ -1182,8 +1981,8 @@
         monitor.position.set(-5.8, 1.55, -2.2);
         staticGroup.add(monitor);
 
-        // OPD Waiting Chairs + Seated Cute Patients
-        const buildChairRow = (xPos, startZ, count, faceDir) => {
+        // 7. OPD Waiting Chairs + Seated Patients
+        currentMap.chairRows.forEach(([xPos, startZ, count, faceDir]) => {
           for (let i = 0; i < count; i++) {
             const cz = startZ - i * 2.2;
             const seat = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.14, 0.85), MAT.wallTrim);
@@ -1193,56 +1992,51 @@
             back.position.set(xPos - faceDir * 0.38, 0.82, cz);
             staticGroup.add(back);
             if (i % 2 === 0) {
-              // Seated patient
-              const pColor = [0x38bdf8, 0xf472b6, 0xa78bfa, 0xfbbf24][i % 4];
-              const body = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.24, 0.28, 0.72, 10),
-                new THREE.MeshStandardMaterial({ color: pColor, roughness: 0.6 })
-              );
-              body.position.set(xPos, 0.9, cz);
-              staticGroup.add(body);
-              const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), MAT.skin);
-              head.position.set(xPos, 1.44, cz);
-              staticGroup.add(head);
+              const pColor = [0x38bdf8, 0xf472b6, 0x818cf8, 0xf59e0b, 0x10b981][i % 5];
+              const hStyle = ['short', 'bob', 'ponytail', 'bun'][i % 4];
+              const seated = createHumanCharacter({
+                role: 'seated_patient',
+                skinColor: SKIN_TONES[i % SKIN_TONES.length],
+                shirtColor: pColor,
+                pantsColor: i % 4 === 0 ? 0x334155 : 0x1e293b,
+                hairColor: HAIR_COLORS[i % HAIR_COLORS.length],
+                hairStyle: hStyle,
+                mask: i % 3 === 0
+              });
+              seated.group.position.set(xPos, 0.48, cz);
+              seated.group.rotation.y = faceDir > 0 ? -Math.PI / 2 : Math.PI / 2;
+              staticGroup.add(seated.group);
             }
           }
-        };
-        buildChairRow(-8.2, -70, 12, 1);
-        buildChairRow(8.2, -70, 12, -1);
+        });
 
-        // Ward Decorative Hospital Beds (non-target bays)
-        const addDecoBed = (bx, bz) => {
+        // 8. Ward Decorative Hospital Beds
+        currentMap.decoBeds.forEach(([bx, bz]) => {
           const g = new THREE.Group();
           const frame = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.45, 1.15), MAT.metal);
-          frame.position.y = 0.45;
-          g.add(frame);
+          frame.position.y = 0.45; g.add(frame);
           const mattress = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.25, 1.05), MAT.white);
-          mattress.position.y = 0.78;
-          g.add(mattress);
+          mattress.position.y = 0.78; g.add(mattress);
           const blanket = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.27, 1.06), MAT.scrubBlue);
-          blanket.position.set(0.35, 0.8, 0);
-          g.add(blanket);
+          blanket.position.set(0.35, 0.8, 0); g.add(blanket);
           const headBoard = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.1, 1.15), MAT.wallNavy);
-          headBoard.position.set(-1.1, 0.8, 0);
-          g.add(headBoard);
+          headBoard.position.set(-1.1, 0.8, 0); g.add(headBoard);
           g.position.set(bx, 0, bz);
           staticGroup.add(g);
-        };
-        addDecoBed(51, -169.5);
-        addDecoBed(58, -169.5);
-        addDecoBed(51, -182.5);
-        addDecoBed(58, -182.5);
+        });
+
+        // Reposition Target Bed to this level's FINISH Ward
+        if (typeof targetBedGroup !== 'undefined') {
+          targetBedGroup.position.set(TARGET_BED.x, 0, TARGET_BED.z);
+        }
       }
-      buildHospitalArchitecture();
+      buildHospitalArchitecture(1);
 
       // =========================================================
-      // 5. TARGET PATIENT BED (FINISH ZONE WITH BLINKING GREEN LIGHT)
+      // 5. TARGET PATIENT BED (FINISH ZONE)
       // =========================================================
-      const targetBedGroup = new THREE.Group();
       targetBedGroup.position.set(TARGET_BED.x, 0, TARGET_BED.z);
-      scene.add(targetBedGroup);
 
-      // Bed frame, mattress, patient (oriented along Z so portable parks beside it)
       const tFrame = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.52, 2.5), MAT.metal);
       tFrame.position.y = 0.46;
       tFrame.castShadow = true;
@@ -1256,26 +2050,27 @@
       tPillow.position.set(0, 0.98, -0.82);
       targetBedGroup.add(tPillow);
 
-      // Cute Patient lying supine on the target bed
-      const patHead = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 14), MAT.skin);
-      patHead.position.set(0, 1.16, -0.78);
-      targetBedGroup.add(patHead);
+      const wardPatient = createHumanCharacter({
+        role: 'lying_patient',
+        skinColor: SKIN_TONES[0],
+        shirtColor: 0xbae6fd,
+        pantsColor: 0x0284c7,
+        hairColor: 0x334155,
+        hairStyle: 'short',
+        mask: true
+      });
+      // Lay character supine along Z (head near -0.82 pillow, feet near +0.85)
+      wardPatient.group.rotation.x = -Math.PI / 2;
+      wardPatient.group.position.set(0, 1.07, 0.85);
+      targetBedGroup.add(wardPatient.group);
 
-      const patTorso = new THREE.Mesh(
-        new THREE.BoxGeometry(0.62, 0.28, 0.95),
-        new THREE.MeshStandardMaterial({ color: 0xbae6fd, roughness: 0.65 })
+      const patBlanket = new THREE.Mesh(
+        new THREE.BoxGeometry(0.92, 0.14, 1.05),
+        new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.72 })
       );
-      patTorso.position.set(0, 1.06, -0.1);
-      targetBedGroup.add(patTorso);
+      patBlanket.position.set(0, 1.08, 0.56);
+      targetBedGroup.add(patBlanket);
 
-      const patLegs = new THREE.Mesh(
-        new THREE.BoxGeometry(0.56, 0.24, 0.9),
-        new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.65 })
-      );
-      patLegs.position.set(0, 1.04, 0.72);
-      targetBedGroup.add(patLegs);
-
-      // Glowing green floor ring & blinking beacon pole
       const targetRing = new THREE.Mesh(
         new THREE.RingGeometry(2.4, 2.9, 32),
         new THREE.MeshBasicMaterial({ color: 0x22c55e, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })
@@ -1299,7 +2094,6 @@
       beaconLight.position.set(1.0, 2.7, -1.1);
       targetBedGroup.add(beaconLight);
 
-      // 3D X-Ray Collimation Crosshair & Tube Arm for Ward Imaging Mode
       const xrayBeamGroup = new THREE.Group();
       xrayBeamGroup.visible = false;
       targetBedGroup.add(xrayBeamGroup);
@@ -1324,7 +2118,6 @@
       wardTubeHead.position.set(0, 2.25, 0);
       xrayBeamGroup.add(wardTubeHead);
 
-      // Target anatomy indicator ring on patient (subtle green guide)
       const targetAnatRing = new THREE.Mesh(
         new THREE.RingGeometry(0.12, 0.16, 20),
         new THREE.MeshBasicMaterial({ color: 0x4ade80, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
@@ -1335,7 +2128,7 @@
       targetBedGroup.add(targetAnatRing);
 
       // =========================================================
-      // 6. MAIN CHARACTER (RADIOLOGIC TECHNOLOGIST + PORTABLE X-RAY)
+      // 6. MAIN CHARACTER + PORTABLE X-RAY MACHINE
       // =========================================================
       const playerGroup = new THREE.Group();
       scene.add(playerGroup);
@@ -1362,23 +2155,19 @@
       }
 
       function buildPlayerAndMachine() {
-        // --- PORTABLE X-RAY MACHINE (in front, around z = -0.65) ---
         const mach = new THREE.Group();
         mach.position.set(0, 0, -0.68);
         playerGroup.add(mach);
 
-        // Mobile base chassis
         const base = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.52, 1.15), MAT.white);
         base.position.y = 0.44;
         base.castShadow = true;
         mach.add(base);
 
-        // Teal & Navy bumper trim
         const bumper = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.16, 1.22), MAT.wallTrim);
         bumper.position.y = 0.25;
         mach.add(bumper);
 
-        // 4 Rotating Wheels
         const wheelGeo = new THREE.CylinderGeometry(0.17, 0.17, 0.12, 14);
         wheelGeo.rotateZ(Math.PI / 2);
         [[-0.48, -0.4], [0.48, -0.4], [-0.48, 0.4], [0.48, 0.4]].forEach(([wx, wz]) => {
@@ -1390,18 +2179,15 @@
           wheelMeshes.push(w);
         });
 
-        // Vertical Mast / Column
         const mast = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.65, 0.24), MAT.metal);
         mast.position.set(0, 1.48, -0.25);
         mast.castShadow = true;
         mach.add(mast);
 
-        // Articulated Extending Arm
         const arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.92), MAT.metal);
         arm.position.set(0, 2.05, -0.65);
         mach.add(arm);
 
-        // X-Ray Tube Head & Collimator
         const tube = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.34, 0.42), MAT.wallNavy);
         tube.position.set(0, 1.92, -1.06);
         tube.castShadow = true;
@@ -1411,7 +2197,6 @@
         coll.position.set(0, 1.68, -1.06);
         mach.add(coll);
 
-        // Control Panel & Live kVp/mAs Screen
         const consoleBox = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.28, 0.42), MAT.wallNavy);
         consoleBox.position.set(0, 0.95, 0.25);
         consoleBox.rotation.x = 0.4;
@@ -1423,137 +2208,50 @@
         screen.rotation.x = -Math.PI / 2 + 0.4;
         mach.add(screen);
 
-        // Push Handlebar
         const handleBar = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.82, 10), MAT.darkMetal);
         handleBar.rotation.z = Math.PI / 2;
         handleBar.position.set(0, 1.08, 0.56);
         mach.add(handleBar);
 
-        // --- RADIOLOGIC TECHNOLOGIST CHARACTER (behind handle, z = +0.42) ---
-        const tech = new THREE.Group();
-        tech.position.set(0, 0, 0.42);
-        playerGroup.add(tech);
-
-        // Legs (animated)
-        const legGeo = new THREE.CylinderGeometry(0.11, 0.095, 0.65, 10);
-        techLeftLeg = new THREE.Mesh(legGeo, MAT.scrubTeal);
-        techLeftLeg.position.set(-0.16, 0.33, 0);
-        tech.add(techLeftLeg);
-
-        techRightLeg = new THREE.Mesh(legGeo, MAT.scrubTeal);
-        techRightLeg.position.set(0.16, 0.33, 0);
-        tech.add(techRightLeg);
-
-        // Torso (Scrubs)
-        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.68, 0.32), MAT.scrubTeal);
-        torso.position.set(0, 0.98, 0);
-        torso.castShadow = true;
-        tech.add(torso);
-
-        // Lead Apron (Navy Blue over front & back of torso)
-        const apronFront = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.72, 0.36), MAT.apronNavy);
-        apronFront.position.set(0, 0.94, 0);
-        tech.add(apronFront);
-
-        // Apron Teal Trim
-        const apronTrim = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.07, 0.38), MAT.wallTrim);
-        apronTrim.position.set(0, 0.62, 0);
-        tech.add(apronTrim);
-
-        // Name Badge on chest
-        const badge = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.16, 0.03), MAT.white);
-        badge.position.set(0.15, 1.12, -0.19);
-        tech.add(badge);
-
-        // Arms reaching forward to push handle
-        const armGeo = new THREE.CylinderGeometry(0.08, 0.075, 0.58, 10);
-        armGeo.rotateX(Math.PI / 2 - 0.25);
-        [-0.33, 0.33].forEach(ax => {
-          const a = new THREE.Mesh(armGeo, MAT.scrubTeal);
-          a.position.set(ax, 1.1, -0.26);
-          tech.add(a);
+        const techObj = createHumanCharacter({
+          role: 'tech',
+          skinColor: SKIN_TONES[0],
+          shirtColor: 0x0f766e,
+          pantsColor: 0x0d5c56,
+          hairColor: 0x1a1a1f,
+          hairStyle: 'short',
+          shoeColor: 0xf8fafc,
+          mask: true
         });
-
-        // Cute Rounded Head
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), MAT.skin);
-        head.position.set(0, 1.56, 0);
-        head.castShadow = true;
-        tech.add(head);
-
-        // Hair cap
-        const hair = new THREE.Mesh(
-          new THREE.SphereGeometry(0.25, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.56),
-          new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 })
-        );
-        hair.position.set(0, 1.58, 0.02);
-        tech.add(hair);
-
-        // Medical Face Mask
-        const mask = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.14, 0.12), new THREE.MeshStandardMaterial({ color: 0xa5f3fc }));
-        mask.position.set(0, 1.49, -0.2);
-        tech.add(mask);
+        techObj.group.position.set(0, 0, 0.44);
+        playerGroup.add(techObj.group);
+        techLeftLeg = techObj.leftLeg;
+        techRightLeg = techObj.rightLeg;
       }
       buildPlayerAndMachine();
 
       // =========================================================
-      // 7. DYNAMIC ENTITIES: OBSTACLES, NPCs, DOORS, WET FLOORS, ITEMS
+      // 7. DYNAMIC ENTITIES
       // =========================================================
       const dynamicGroup = new THREE.Group();
       scene.add(dynamicGroup);
 
-      let npcs = [];
-      let staticObstacles = [];
-      let wetFloors = [];
-      let autoDoors = [];
-      let items = [];
-      let particles = [];
+      let npcs = [], staticObstacles = [], wetFloors = [], autoDoors = [], items = [], particles = [];
 
       function clearDynamic() {
-        while (dynamicGroup.children.length > 0) {
-          dynamicGroup.remove(dynamicGroup.children[0]);
-        }
-        npcs = [];
-        staticObstacles = [];
-        wetFloors = [];
-        autoDoors = [];
-        items = [];
-        particles = [];
+        while (dynamicGroup.children.length > 0) dynamicGroup.remove(dynamicGroup.children[0]);
+        npcs = []; staticObstacles = []; wetFloors = []; autoDoors = []; items = []; particles = [];
       }
 
-      // Build cute 3D NPC (patient, relative, kid, nurse+cart)
+      let npcCounter = 0;
+
       function spawnNPC(cfg) {
         const g = new THREE.Group();
-        const scale = cfg.type === 'kid' ? 0.68 : 1.0;
-        const shirtColors = {
-          patient: 0x7dd3fc,
-          relative: 0xf472b6,
-          kid: 0xfbbf24,
-          nurse: 0xffffff
-        };
-        const bodyMat = new THREE.MeshStandardMaterial({ color: shirtColors[cfg.type] || 0x94a3b8, roughness: 0.55 });
-        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.22 * scale, 0.27 * scale, 0.9 * scale, 10), bodyMat);
-        body.position.y = 0.75 * scale;
-        body.castShadow = true;
-        g.add(body);
+        const idx = npcCounter++;
+        let radius = 0.68;
+        let human = null;
 
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.22 * scale, 12, 12), MAT.skin);
-        head.position.y = 1.4 * scale;
-        g.add(head);
-
-        let radius = 0.65 * scale;
-
-        if (cfg.type === 'nurse') {
-          // Medicine cart in front of nurse
-          const cart = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.85, 0.95), MAT.white);
-          cart.position.set(0, 0.48, 0.78);
-          g.add(cart);
-          const trim = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.14, 0.98), MAT.erRed);
-          trim.position.set(0, 0.82, 0.78);
-          g.add(trim);
-          radius = 1.05;
-        } else if (cfg.type === 'fast_cart') {
-          // Fast oncoming linen/stretcher cart in narrow Corridor B
-          g.remove(body); g.remove(head);
+        if (cfg.type === 'fast_cart') {
           const cart = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.85, 1.65), MAT.warnYellow);
           cart.position.y = 0.52;
           cart.castShadow = true;
@@ -1562,58 +2260,102 @@
           top.position.y = 1.05;
           g.add(top);
           radius = 1.1;
+        } else {
+          const rolePalettes = {
+            patient:  { shirts: [0x7dd3fc, 0x93c5fd, 0xa7f3d0], pants: [0x334155, 0x475569], hairs: ['short', 'bob'], mask: true },
+            relative: { shirts: [0xf472b6, 0x818cf8, 0xfb923c, 0x34d399], pants: [0x1e293b, 0x374151, 0x4b5563], hairs: ['ponytail', 'bob', 'short'], mask: false },
+            kid:      { shirts: [0xfbbf24, 0x38bdf8, 0xf87171], pants: [0x1d4ed8, 0x334155], hairs: ['short', 'ponytail'], mask: false },
+            nurse:    { shirts: [0xffffff], pants: [0xf1f5f9], hairs: ['bun'], mask: true },
+            doctor:   { shirts: [0xffffff], pants: [0x1e293b, 0x334155], hairs: ['short', 'bob'], mask: false },
+            porter:   { shirts: [0x2563eb, 0x1d4ed8], pants: [0x0f172a], hairs: ['short'], mask: true }
+          };
+          const pal = rolePalettes[cfg.type] || rolePalettes.patient;
+          human = createHumanCharacter({
+            role: cfg.type,
+            skinColor: SKIN_TONES[idx % SKIN_TONES.length],
+            shirtColor: pal.shirts[idx % pal.shirts.length],
+            pantsColor: pal.pants[idx % pal.pants.length],
+            hairColor: (cfg.type === 'patient' || cfg.type === 'doctor') && idx % 3 === 0 ? 0x94a3b8 : HAIR_COLORS[idx % (HAIR_COLORS.length - 1)],
+            hairStyle: pal.hairs[idx % pal.hairs.length],
+            shoeColor: cfg.type === 'nurse' ? 0xffffff : (cfg.type === 'doctor' ? 0x1e293b : 0x334155),
+            mask: pal.mask || (idx % 3 === 0),
+            hasBag: cfg.type === 'relative' && idx % 2 === 0
+          });
+          // Rotate +180 deg so character faces +Z (the NPC movement direction)
+          human.group.rotation.y = Math.PI;
+          g.add(human.group);
+
+          if (cfg.type === 'kid') radius = 0.52;
+          else if (cfg.type === 'nurse') {
+            const cart = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.85, 0.95), MAT.white);
+            cart.position.set(0, 0.48, 0.78);
+            cart.castShadow = true;
+            g.add(cart);
+            const trim = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.14, 0.98), MAT.erRed);
+            trim.position.set(0, 0.82, 0.78);
+            g.add(trim);
+            const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.72, 8), MAT.darkMetal);
+            handle.rotation.z = Math.PI / 2;
+            handle.position.set(0, 0.96, 0.34);
+            g.add(handle);
+            radius = 1.05;
+          } else if (cfg.type === 'porter') {
+            // Mobile Hospital Stretcher / Gurney pushed by Porter
+            const frame = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.14, 1.55), MAT.metal);
+            frame.position.set(0, 0.68, 1.15);
+            frame.castShadow = true;
+            g.add(frame);
+            const mattress = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.18, 1.45), MAT.white);
+            mattress.position.set(0, 0.82, 1.15);
+            g.add(mattress);
+            const rail = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.12, 1.2), MAT.scrubBlue);
+            rail.position.set(0, 0.95, 1.15);
+            g.add(rail);
+            const pHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.76, 8), MAT.darkMetal);
+            pHandle.rotation.z = Math.PI / 2;
+            pHandle.position.set(0, 0.98, 0.38);
+            g.add(pHandle);
+            [[-0.36, 0.52], [0.36, 0.52], [-0.36, 1.78], [0.36, 1.78]].forEach(([lx, lz]) => {
+              const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.62, 6), MAT.darkMetal);
+              leg.position.set(lx, 0.34, lz);
+              g.add(leg);
+            });
+            radius = 1.18;
+          }
         }
 
-        const fy = getFloorHeight(cfg.x, cfg.z);
-        g.position.set(cfg.x, fy, cfg.z);
+        g.position.set(cfg.x, getFloorHeight(cfg.x, cfg.z), cfg.z);
         dynamicGroup.add(g);
-
         npcs.push({
-          mesh: g,
-          type: cfg.type,
-          x: cfg.x,
-          z: cfg.z,
-          startX: cfg.x,
-          startZ: cfg.z,
-          endX: cfg.endX,
-          endZ: cfg.endZ,
-          speed: cfg.speed,
-          dir: 1,
-          pauseTimer: 0,
-          stopChance: cfg.stopChance || 0.004,
-          radius
+          mesh: g, human, type: cfg.type, x: cfg.x, z: cfg.z,
+          startX: cfg.x, startZ: cfg.z, endX: cfg.endX, endZ: cfg.endZ,
+          speed: cfg.speed, dir: 1, pauseTimer: 0, walkPhase: idx * 1.3,
+          stopChance: cfg.stopChance || 0.004, radius
         });
       }
 
-      // Static obstacle prop (wheelchair, stretcher, food cart, linen cart)
       function spawnStaticProp(type, x, z, rotY = 0) {
         const g = new THREE.Group();
         let radius = 0.95;
         if (type === 'stretcher') {
           const bed = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.55, 2.2), MAT.metal);
-          bed.position.y = 0.45;
-          g.add(bed);
+          bed.position.y = 0.45; g.add(bed);
           const mat = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.22, 2.05), MAT.white);
-          mat.position.y = 0.82;
-          g.add(mat);
+          mat.position.y = 0.82; g.add(mat);
           radius = 1.15;
         } else if (type === 'wheelchair') {
           const seat = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.45, 0.75), MAT.wallNavy);
-          seat.position.y = 0.45;
-          g.add(seat);
+          seat.position.y = 0.45; g.add(seat);
           const back = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.55, 0.12), MAT.wallNavy);
-          back.position.set(0, 0.85, -0.32);
-          g.add(back);
+          back.position.set(0, 0.85, -0.32); g.add(back);
           radius = 0.8;
         } else {
-          // Food / Linen cart
           const cCol = type === 'food' ? 0x38bdf8 : 0xa78bfa;
           const box = new THREE.Mesh(
             new THREE.BoxGeometry(0.95, 1.05, 1.25),
             new THREE.MeshStandardMaterial({ color: cCol, roughness: 0.45 })
           );
-          box.position.y = 0.58;
-          g.add(box);
+          box.position.y = 0.58; g.add(box);
           radius = 0.95;
         }
         g.position.set(x, getFloorHeight(x, z), z);
@@ -1622,7 +2364,6 @@
         staticObstacles.push({ x, z, radius });
       }
 
-      // Wet Floor Sign + Puddle
       function spawnWetFloor(x, z) {
         const g = new THREE.Group();
         const puddle = new THREE.Mesh(
@@ -1632,47 +2373,31 @@
         puddle.rotation.x = -Math.PI / 2;
         puddle.position.y = 0.03;
         g.add(puddle);
-
         const sign = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.78, 4), MAT.warnYellow);
         sign.position.set(0.65, 0.4, 0);
         g.add(sign);
-
         g.position.set(x, getFloorHeight(x, z), z);
         dynamicGroup.add(g);
         wetFloors.push({ x, z, radius: 1.45 });
       }
 
-      // Automatic Sliding Doors (Corridor B)
       function spawnAutoDoor(x, z, axis, phaseOffset, cycleSec) {
         const g = new THREE.Group();
         g.position.set(x, getFloorHeight(x, z), z);
         if (axis === 'x') g.rotation.y = Math.PI / 2;
-
         const leftLeaf = new THREE.Mesh(new THREE.BoxGeometry(3.8, 3.8, 0.22), MAT.glass);
-        leftLeaf.position.set(-1.9, 1.9, 0);
-        g.add(leftLeaf);
-
+        leftLeaf.position.set(-1.9, 1.9, 0); g.add(leftLeaf);
         const rightLeaf = new THREE.Mesh(new THREE.BoxGeometry(3.8, 3.8, 0.22), MAT.glass);
-        rightLeaf.position.set(1.9, 1.9, 0);
-        g.add(rightLeaf);
-
+        rightLeaf.position.set(1.9, 1.9, 0); g.add(rightLeaf);
         const frameTop = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.45, 0.45), MAT.wallNavy);
-        frameTop.position.set(0, 4.0, 0);
-        g.add(frameTop);
-
+        frameTop.position.set(0, 4.0, 0); g.add(frameTop);
         const statusMat = new THREE.MeshBasicMaterial({ color: 0x22c55e });
         const statusLamp = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.22, 0.52), statusMat);
-        statusLamp.position.set(0, 4.0, 0);
-        g.add(statusLamp);
-
+        statusLamp.position.set(0, 4.0, 0); g.add(statusLamp);
         dynamicGroup.add(g);
-        autoDoors.push({
-          x, z, axis, leftLeaf, rightLeaf, statusMat,
-          phase: phaseOffset, cycle: cycleSec, openAmount: 1
-        });
+        autoDoors.push({ x, z, axis, leftLeaf, rightLeaf, statusMat, phase: phaseOffset, cycle: cycleSec, openAmount: 1 });
       }
 
-      // Collectible Items
       const ITEM_DEFS = {
         battery:  { label: '🔋 แบต +100 / +20%', color: 0x22c55e, score: 100 },
         detector: { label: '🎞️ Detector +150', color: 0x22d3ee, score: 150 },
@@ -1689,7 +2414,6 @@
         const mat = new THREE.MeshStandardMaterial({
           color: def.color, emissive: def.color, emissiveIntensity: 0.45, roughness: 0.25, metalness: 0.3
         });
-
         let mesh;
         if (type === 'coin') {
           mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.1, 16), mat);
@@ -1703,16 +2427,14 @@
         } else {
           mesh = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 0.45), mat);
         }
-        mesh.position.y = 0.85;
-        g.add(mesh);
+        mesh.position.y = 0.85; g.add(mesh);
 
         const ring = new THREE.Mesh(
           new THREE.RingGeometry(0.45, 0.62, 18),
           new THREE.MeshBasicMaterial({ color: def.color, side: THREE.DoubleSide, transparent: true, opacity: 0.65 })
         );
         ring.rotation.x = -Math.PI / 2;
-        ring.position.y = 0.05;
-        g.add(ring);
+        ring.position.y = 0.05; g.add(ring);
 
         g.position.set(x, getFloorHeight(x, z), z);
         dynamicGroup.add(g);
@@ -1721,20 +2443,11 @@
 
       function spawnPickupBurst(x, y, z, colorHex) {
         for (let i = 0; i < 8; i++) {
-          const p = new THREE.Mesh(
-            new THREE.SphereGeometry(0.09, 6, 6),
-            new THREE.MeshBasicMaterial({ color: colorHex })
-          );
+          const p = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 6), new THREE.MeshBasicMaterial({ color: colorHex }));
           p.position.set(x, y + 0.8, z);
           dynamicGroup.add(p);
           const ang = (i / 8) * Math.PI * 2;
-          particles.push({
-            mesh: p,
-            vx: Math.cos(ang) * 2.5,
-            vy: 2.2 + Math.random() * 1.6,
-            vz: Math.sin(ang) * 2.5,
-            life: 0.55
-          });
+          particles.push({ mesh: p, vx: Math.cos(ang) * 2.5, vy: 2.2 + Math.random() * 1.6, vz: Math.sin(ang) * 2.5, life: 0.55 });
         }
       }
 
@@ -1743,130 +2456,184 @@
         const cfg = LEVELS[levelNum];
         const sm = cfg.speedMult;
 
-        // --- Corridor A NPCs & Obstacles ---
-        spawnNPC({ type: 'patient', x: -2.4, z: -20, endX: -2.4, endZ: -56, speed: 1.7 * sm, stopChance: 0.005 });
-        spawnNPC({ type: 'relative', x: 2.6, z: -52, endX: 2.6, endZ: -18, speed: 2.1 * sm, stopChance: 0.008 });
-        spawnNPC({ type: 'kid', x: -4.2, z: -36, endX: 4.2, endZ: -36, speed: 3.4 * sm, stopChance: 0.002 });
-        if (levelNum >= 2) {
-          spawnNPC({ type: 'nurse', x: 1.2, z: -24, endX: 1.2, endZ: -60, speed: 2.6 * sm, stopChance: 0.003 });
-        }
-        spawnWetFloor(2.0, -45);
-        spawnStaticProp('wheelchair', -3.8, -26, 0.4);
+        if (levelNum === 1) {
+          // Level 1: Medicine Ward (L-Route Right Turn + 1 Hill Ramp)
+          spawnNPC({ type: 'patient', x: -2.4, z: -20, endX: -2.4, endZ: -56, speed: 1.7 * sm, stopChance: 0.005 });
+          spawnNPC({ type: 'doctor', x: 2.6, z: -52, endX: 2.6, endZ: -18, speed: 2.2 * sm, stopChance: 0.006 });
+          spawnNPC({ type: 'kid', x: -4.2, z: -36, endX: 4.2, endZ: -36, speed: 3.4 * sm, stopChance: 0.002 });
+          spawnWetFloor(2.0, -45);
+          spawnStaticProp('wheelchair', -3.8, -26, 0.4);
 
-        // --- OPD NPCs & Obstacles ---
-        spawnNPC({ type: 'patient', x: -3.5, z: -72, endX: 3.5, endZ: -72, speed: 1.8 * sm, stopChance: 0.009 });
-        spawnNPC({ type: 'relative', x: 4.0, z: -84, endX: -4.0, endZ: -84, speed: 2.2 * sm, stopChance: 0.01 });
-        spawnNPC({ type: 'kid', x: -5.5, z: -94, endX: 5.5, endZ: -94, speed: 3.8 * sm, stopChance: 0.002 });
-        spawnNPC({ type: 'nurse', x: -2.2, z: -70, endX: -2.2, endZ: -98, speed: 2.5 * sm });
-        if (levelNum >= 2) {
-          spawnNPC({ type: 'patient', x: 3.0, z: -98, endX: 3.0, endZ: -68, speed: 2.0 * sm, stopChance: 0.008 });
-        }
-        if (levelNum >= 3) {
-          spawnNPC({ type: 'kid', x: 5.5, z: -78, endX: -5.5, endZ: -78, speed: 4.3 * sm });
-        }
-        spawnStaticProp('wheelchair', 4.5, -76, -0.6);
-        spawnStaticProp('food', -4.8, -88, 0.2);
-        spawnWetFloor(-1.5, -96);
+          spawnNPC({ type: 'doctor', x: -3.5, z: -72, endX: 3.5, endZ: -72, speed: 2.0 * sm, stopChance: 0.008 });
+          spawnNPC({ type: 'relative', x: 4.0, z: -84, endX: -4.0, endZ: -84, speed: 2.2 * sm, stopChance: 0.01 });
+          spawnNPC({ type: 'kid', x: -5.5, z: -94, endX: 5.5, endZ: -94, speed: 3.8 * sm, stopChance: 0.002 });
+          spawnNPC({ type: 'porter', x: -2.2, z: -70, endX: -2.2, endZ: -98, speed: 2.5 * sm, stopChance: 0.002 });
+          spawnStaticProp('wheelchair', 4.5, -76, -0.6);
+          spawnStaticProp('food', -4.8, -88, 0.2);
+          spawnWetFloor(-1.5, -96);
 
-        // --- ER NPCs & Obstacles ---
-        spawnNPC({ type: 'nurse', x: -3.8, z: -110, endX: -3.8, endZ: -138, speed: 3.4 * sm });
-        spawnNPC({ type: 'nurse', x: 3.6, z: -138, endX: 3.6, endZ: -110, speed: 3.6 * sm });
-        spawnNPC({ type: 'relative', x: -5.5, z: -124, endX: 5.5, endZ: -124, speed: 2.8 * sm, stopChance: 0.006 });
-        if (levelNum >= 2) {
-          spawnNPC({ type: 'kid', x: 6.0, z: -116, endX: -6.0, endZ: -116, speed: 4.0 * sm });
-        }
-        if (levelNum >= 3) {
-          spawnNPC({ type: 'nurse', x: 0.5, z: -134, endX: 0.5, endZ: -108, speed: 4.2 * sm });
-        }
-        spawnStaticProp('stretcher', -5.8, -114, 0.1);
-        spawnStaticProp('stretcher', 5.8, -130, -0.15);
-        spawnStaticProp('linen', 4.8, -118, 0.5);
-        spawnWetFloor(1.8, -128);
+          spawnNPC({ type: 'nurse', x: -3.8, z: -110, endX: -3.8, endZ: -138, speed: 3.4 * sm });
+          spawnNPC({ type: 'porter', x: 3.6, z: -138, endX: 3.6, endZ: -110, speed: 3.5 * sm, stopChance: 0.002 });
+          spawnNPC({ type: 'doctor', x: -5.5, z: -124, endX: 5.5, endZ: -124, speed: 2.8 * sm, stopChance: 0.005 });
+          spawnStaticProp('stretcher', -5.8, -114, 0.1);
+          spawnStaticProp('stretcher', 5.8, -130, -0.15);
+          spawnStaticProp('linen', 4.8, -118, 0.5);
+          spawnWetFloor(1.8, -128);
 
-        // --- Corridor B (Narrow, Automatic Doors, Fast Oncoming Cart) ---
-        spawnAutoDoor(0, -156, 'z', 0, cfg.doorCycle);
-        spawnAutoDoor(24, -176, 'x', cfg.doorCycle * 0.45, cfg.doorCycle);
-        spawnNPC({ type: 'fast_cart', x: 40, z: -174.2, endX: 7, endZ: -174.2, speed: 5.4 * sm, stopChance: 0 });
-        if (levelNum >= 2) {
-          spawnNPC({ type: 'fast_cart', x: 10, z: -177.8, endX: 41, endZ: -177.8, speed: 5.0 * sm, stopChance: 0 });
-        }
-        spawnWetFloor(14, -176);
+          spawnAutoDoor(0, -156, 'z', 0, cfg.doorCycle);
+          spawnAutoDoor(24, -176, 'x', cfg.doorCycle * 0.45, cfg.doorCycle);
+          spawnNPC({ type: 'fast_cart', x: 40, z: -174.2, endX: 7, endZ: -174.2, speed: 5.4 * sm, stopChance: 0 });
+          spawnWetFloor(14, -176);
 
-        // --- Collectible Items scattered across all zones ---
-        const itemList = [
-          ['detector', 2.8, -6],
-          ['coin', 0, -20],
-          ['battery', -2.5, -34],
-          ['coffee', 2.2, -48],
-          ['coin', -1.8, -58],
-          ['apron', -4.2, -74],
-          ['gloves', 3.6, -82],
-          ['time', 0, -90],
-          ['coin', 4.2, -98],
-          ['battery', -3.0, -112],
-          ['detector', 2.6, -120],
-          ['coffee', -2.5, -132],
-          ['gloves', 0, -140],
-          ['coin', -1.8, -150],
-          ['time', 1.6, -166],
-          ['apron', 10, -177.5],
-          ['battery', 32, -174.5],
-          ['coin', 48, -176]
-        ];
-        itemList.forEach(([type, ix, iz]) => spawnItem(type, ix, iz));
+          [
+            ['detector', 2.8, -6], ['coin', 0, -20], ['battery', -2.5, -34],
+            ['coffee', 2.2, -48], ['coin', -1.8, -58], ['apron', -4.2, -74],
+            ['gloves', 3.6, -82], ['time', 0, -90], ['coin', 4.2, -98],
+            ['battery', -3.0, -112], ['detector', 2.6, -120], ['coffee', -2.5, -132],
+            ['gloves', 0, -140], ['coin', -1.8, -150], ['time', 1.6, -166],
+            ['apron', 10, -177.5], ['battery', 32, -174.5], ['coin', 48, -176]
+          ].forEach(([t, x, z]) => spawnItem(t, x, z));
+        } else if (levelNum === 2) {
+          // Level 2: ICU Ward (Z-Route: Left Turn -> West Ramp -> Right Turn -> ER -> Left Turn -> ICU)
+          spawnNPC({ type: 'patient', x: -2.5, z: -18, endX: -2.5, endZ: -50, speed: 1.9 * sm, stopChance: 0.005 });
+          spawnNPC({ type: 'doctor', x: 2.5, z: -48, endX: 2.5, endZ: -18, speed: 2.3 * sm, stopChance: 0.006 });
+          spawnNPC({ type: 'kid', x: -4.0, z: -34, endX: 4.0, endZ: -34, speed: 3.6 * sm });
+          spawnWetFloor(1.8, -46);
+
+          // OPD Left-Turn Junction & West Bridge Ramp #2
+          spawnNPC({ type: 'relative', x: 3.0, z: -68, endX: -6.0, endZ: -68, speed: 2.3 * sm, stopChance: 0.008 });
+          spawnNPC({ type: 'porter', x: -14, z: -76.5, endX: -44, endZ: -76.5, speed: 2.9 * sm, stopChance: 0.002 });
+          spawnNPC({ type: 'doctor', x: -42, z: -81.5, endX: -14, endZ: -81.5, speed: 2.4 * sm, stopChance: 0.005 });
+          spawnStaticProp('wheelchair', 4.5, -66, -0.5);
+          spawnWetFloor(-28, -79);
+
+          // ER North Wing (x[-56,-38], z[-130,-84])
+          spawnNPC({ type: 'nurse', x: -51, z: -90, endX: -51, endZ: -124, speed: 3.5 * sm });
+          spawnNPC({ type: 'porter', x: -43, z: -124, endX: -43, endZ: -90, speed: 3.6 * sm, stopChance: 0.002 });
+          spawnNPC({ type: 'kid', x: -53, z: -108, endX: -41, endZ: -108, speed: 4.1 * sm });
+          spawnStaticProp('stretcher', -53, -98, 0.1);
+          spawnStaticProp('food', -41, -118, -0.3);
+          spawnWetFloor(-47, -114);
+
+          // Corridor B Narrow + Left Turn to ICU
+          spawnAutoDoor(-47, -144, 'z', 0, cfg.doorCycle);
+          spawnAutoDoor(-66, -160, 'x', cfg.doorCycle * 0.45, cfg.doorCycle);
+          spawnNPC({ type: 'fast_cart', x: -79, z: -158.2, endX: -53, endZ: -158.2, speed: 5.2 * sm, stopChance: 0 });
+          spawnNPC({ type: 'fast_cart', x: -54, z: -161.8, endX: -78, endZ: -161.8, speed: 4.8 * sm, stopChance: 0 });
+
+          [
+            ['detector', 2.6, -6], ['coin', 0, -20], ['battery', -2.2, -35],
+            ['coffee', 2.0, -52], ['apron', 3.5, -74], ['time', -16, -79],
+            ['coin', -30, -76.5], ['battery', -40, -81.5], ['gloves', -47, -96],
+            ['detector', -44, -112], ['coffee', -50, -122], ['time', -45, -138],
+            ['apron', -49, -154], ['battery', -60, -158.5], ['coin', -74, -161.5],
+            ['coin', -86, -160]
+          ].forEach(([t, x, z]) => spawnItem(t, x, z));
+        } else {
+          // Level 3: ER Rush (S-Bend Right -> East Steep Ramp -> Left -> ER -> Left -> West Steep Ramp -> Right -> Ward)
+          spawnNPC({ type: 'doctor', x: -2.5, z: -18, endX: -2.5, endZ: -36, speed: 2.5 * sm, stopChance: 0.004 });
+          spawnNPC({ type: 'porter', x: 12, z: -34.5, endX: 38, endZ: -34.5, speed: 3.3 * sm, stopChance: 0.002 });
+          spawnNPC({ type: 'nurse', x: 38, z: -39.5, endX: 12, endZ: -39.5, speed: 3.6 * sm });
+          spawnWetFloor(24, -37);
+
+          // OPD East Hall + ER Hub (x[38,56], z[-120,-42])
+          spawnNPC({ type: 'kid', x: 40, z: -56, endX: 52, endZ: -56, speed: 4.3 * sm });
+          spawnNPC({ type: 'relative', x: 52, z: -72, endX: 40, endZ: -72, speed: 2.6 * sm, stopChance: 0.008 });
+          spawnNPC({ type: 'nurse', x: 43, z: -86, endX: 43, endZ: -114, speed: 4.0 * sm });
+          spawnNPC({ type: 'porter', x: 51, z: -114, endX: 51, endZ: -86, speed: 3.9 * sm, stopChance: 0.002 });
+          spawnNPC({ type: 'doctor', x: 40, z: -100, endX: 53, endZ: -100, speed: 2.8 * sm, stopChance: 0.005 });
+          spawnStaticProp('stretcher', 41, -64, 0.1);
+          spawnStaticProp('stretcher', 53, -94, -0.1);
+          spawnWetFloor(47, -78);
+
+          // West Skybridge Steep Ramp #2 (x[-10,38], z[-118,-108])
+          spawnAutoDoor(31, -113, 'x', 0, cfg.doorCycle);
+          spawnNPC({ type: 'fast_cart', x: 26, z: -110.5, endX: -2, endZ: -110.5, speed: 5.5 * sm, stopChance: 0 });
+          spawnNPC({ type: 'doctor', x: 2, z: -115.5, endX: 26, endZ: -115.5, speed: 2.9 * sm, stopChance: 0.003 });
+          spawnWetFloor(16, -113);
+
+          // Corridor B Narrow + Right Turn to Trauma Ward
+          spawnAutoDoor(-6, -136, 'z', cfg.doorCycle * 0.4, cfg.doorCycle);
+          spawnNPC({ type: 'fast_cart', x: 23, z: -150.2, endX: 0, endZ: -150.2, speed: 5.6 * sm, stopChance: 0 });
+          spawnNPC({ type: 'fast_cart', x: 2, z: -153.8, endX: 22, endZ: -153.8, speed: 5.2 * sm, stopChance: 0 });
+
+          [
+            ['detector', 2.5, -6], ['coffee', 0, -24], ['battery', 16, -37],
+            ['coin', 28, -34.5], ['apron', 45, -48], ['gloves', 49, -66],
+            ['time', 47, -84], ['battery', 44, -98], ['detector', 50, -108],
+            ['coffee', 24, -113], ['coin', 10, -115.5], ['time', -6, -126],
+            ['apron', -4, -144], ['battery', 10, -152], ['coin', 22, -152]
+          ].forEach(([t, x, z]) => spawnItem(t, x, z));
+        }
       }
 
       // =========================================================
-      // 8. GAME STATE & CONTROLS
+      // 8. GAME STATE, DAILY CASE, TUTORIALS & 2P MODE
       // =========================================================
       const state = {
         mode: 'menu', // 'menu' | 'play' | 'xray' | 'summary'
+        playMode: '1p', // '1p' | '2p'
+        activePlayer: 1, // 1 or 2
+        p1Name: 'ผู้เล่น 1',
+        p2Name: 'ผู้เล่น 2',
+        p1Result: null,
+        isDailyRun: false,
+        forcedCaseId: null,
+        tutorialsEnabled: true,
+        tipOpen: false,
+        shownTips: {},
+
         level: 1,
-        score: 0,
-        distanceScore: 0,
-        itemScore: 0,
-        bonusScore: 0,
-        xrayScore: 0,
-        timeLeft: 90,
-        timeTotal: 90,
-        battery: 100,
-        hearts: 3,
-        shield: false,
-        collisions: 0,
-        cpCollisions: 0,
-        currentCP: 0,
-        itemsCollected: 0,
-        detectors: 0,
-        slipTimer: 0,
-        boostTimer: 0,
-        invulnTimer: 0,
-        shakeTimer: 0,
-        doorMsgTimer: 0,
-        minDistReached: 238,
+        score: 0, distanceScore: 0, itemScore: 0, bonusScore: 0, xrayScore: 0,
+        timeLeft: 90, timeTotal: 90,
+        battery: 100, hearts: 3, shield: false,
+        collisions: 0, cpCollisions: 0, currentCP: 0,
+        itemsCollected: 0, detectors: 0,
+        slipTimer: 0, boostTimer: 0, invulnTimer: 0, shakeTimer: 0, doorMsgTimer: 0,
+        minDistReached: 234,
 
-        // Player kinematics
         px: 0, pz: 0, yaw: 0, speed: 0, wheelAngle: 0, walkPhase: 0,
-
-        // Ward X-ray state
-        activeCase: null,
-        tubeX: 0.45,
-        tubeZ: -0.55,
-        xrayAttempts: 3,
-        xrayDone: false
+        activeCase: null, tubeX: 0.45, tubeZ: -0.55, xrayAttempts: 3, xrayDone: false
       };
 
+      // Populate Daily Case UI on Start Screen
+      document.getElementById('daily-date-txt').textContent = TODAY_CASE.dateStr;
+      document.getElementById('daily-case-title').textContent = TODAY_CASE.title;
+      document.getElementById('daily-case-desc').textContent = TODAY_CASE.desc;
+
+      // Tutorial Top Banner Controller (Non-blocking, auto-hides after 5.5s)
+      let tipHideTimeout = null;
+      function showCheckpointTip(cpIdx) {
+        if (!state.tutorialsEnabled || state.shownTips[cpIdx]) return;
+        const tip = CHECKPOINT_TIPS[cpIdx];
+        if (!tip) return;
+        state.shownTips[cpIdx] = true;
+        document.getElementById('tip-icon').textContent = tip.icon;
+        document.getElementById('tip-title').textContent = tip.title;
+        document.getElementById('tip-body').textContent = tip.body;
+        document.getElementById('tip-modal').classList.add('open');
+        if (tipHideTimeout) clearTimeout(tipHideTimeout);
+        tipHideTimeout = setTimeout(() => {
+          document.getElementById('tip-modal').classList.remove('open');
+        }, 5500);
+      }
+
+      function closeCheckpointTip() {
+        if (tipHideTimeout) clearTimeout(tipHideTimeout);
+        document.getElementById('tip-modal').classList.remove('open');
+      }
+      document.getElementById('btn-tip-ok').addEventListener('click', closeCheckpointTip);
+
+      // Keyboard & Touch Controls
       const keys = {};
       const touchInput = { x: 0, y: 0, brake: false, sprint: false };
 
       window.addEventListener('keydown', (e) => {
+        if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
         const k = e.key.toLowerCase();
         keys[k] = true;
-        if (k === 'm' && state.mode === 'play') {
-          toggleFullMap();
-        }
-        if (k === 'e' && state.mode === 'play') {
-          handleActionKey();
-        }
+        if (k === 'm' && state.mode === 'play') toggleFullMap();
+        if (k === 'e' && state.mode === 'play') handleActionKey();
         if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) {
           if (state.mode === 'play' || state.mode === 'xray') e.preventDefault();
         }
@@ -1875,7 +2642,6 @@
         keys[e.key.toLowerCase()] = false;
       });
 
-      // Mobile Joystick & Buttons
       const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
       const joyZone = document.getElementById('joystick-zone');
       const joyKnob = document.getElementById('joystick-knob');
@@ -1887,27 +2653,18 @@
         joyCenter = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
         updateJoy(e.clientX, e.clientY);
       });
-      window.addEventListener('pointermove', (e) => {
-        if (joyActive) updateJoy(e.clientX, e.clientY);
-      });
+      window.addEventListener('pointermove', (e) => { if (joyActive) updateJoy(e.clientX, e.clientY); });
       window.addEventListener('pointerup', () => {
         if (!joyActive) return;
-        joyActive = false;
-        touchInput.x = 0; touchInput.y = 0;
+        joyActive = false; touchInput.x = 0; touchInput.y = 0;
         joyKnob.style.transform = 'translate(0px, 0px)';
       });
       function updateJoy(cx, cy) {
-        const dx = cx - joyCenter.x;
-        const dy = cy - joyCenter.y;
-        const maxR = 42;
-        const dist = Math.hypot(dx, dy);
-        const cl = Math.min(dist, maxR);
-        const ang = Math.atan2(dy, dx);
-        const nx = Math.cos(ang) * cl;
-        const ny = Math.sin(ang) * cl;
+        const dx = cx - joyCenter.x, dy = cy - joyCenter.y, maxR = 42;
+        const cl = Math.min(Math.hypot(dx, dy), maxR), ang = Math.atan2(dy, dx);
+        const nx = Math.cos(ang) * cl, ny = Math.sin(ang) * cl;
         joyKnob.style.transform = `translate(${nx}px, ${ny}px)`;
-        touchInput.x = nx / maxR;
-        touchInput.y = -ny / maxR;
+        touchInput.x = nx / maxR; touchInput.y = -ny / maxR;
       }
 
       const bindHoldBtn = (id, prop) => {
@@ -1920,7 +2677,6 @@
       bindHoldBtn('touch-sprint', 'sprint');
       document.getElementById('touch-action').addEventListener('pointerdown', () => handleActionKey());
 
-      // Floating Score Popup
       const floatLayer = document.getElementById('float-layer');
       function showFloat(text, color = '#22d3ee') {
         const el = document.createElement('div');
@@ -1939,32 +2695,37 @@
       }
 
       // =========================================================
-      // 9. GAMEPLAY ACTIONS: START, COLLECT, COLLISION, CHECKPOINTS
+      // 9. START GAME, COLLECT, COLLISION & CHECKPOINTS
       // =========================================================
-      function startGame(levelNum) {
+      function beginMatch(levelNum, daily = false) {
+        state.isDailyRun = daily;
+        state.level = daily ? TODAY_CASE.level : levelNum;
+        state.forcedCaseId = daily ? TODAY_CASE.caseId : null;
+        state.tutorialsEnabled = document.getElementById('chk-tutorials').checked;
+        state.p1Name = (document.getElementById('input-p1').value || '').trim() || 'ผู้เล่น 1';
+        state.p2Name = (document.getElementById('input-p2').value || '').trim() || 'ผู้เล่น 2';
+        state.activePlayer = 1;
+        state.p1Result = null;
+        // For 2P mode non-daily, pick a fixed case so both players compete on the exact same case!
+        if (state.playMode === '2p' && !state.forcedCaseId) {
+          state.forcedCaseId = XRAY_CASES[Math.floor(Math.random() * XRAY_CASES.length)].id;
+        }
+        startTurn();
+      }
+
+      function startTurn() {
         AudioFX.init();
-        state.level = levelNum;
-        const cfg = LEVELS[levelNum];
+        buildHospitalArchitecture(state.level);
+        const cfg = LEVELS[state.level];
         state.mode = 'play';
-        state.score = 0;
-        state.distanceScore = 0;
-        state.itemScore = 0;
-        state.bonusScore = 0;
-        state.xrayScore = 0;
-        state.timeLeft = cfg.time;
-        state.timeTotal = cfg.time;
-        state.battery = 100;
-        state.hearts = 3;
-        state.shield = false;
-        state.collisions = 0;
-        state.cpCollisions = 0;
-        state.currentCP = 0;
-        state.itemsCollected = 0;
-        state.detectors = 0;
-        state.slipTimer = 0;
-        state.boostTimer = 0;
-        state.invulnTimer = 0;
-        state.shakeTimer = 0;
+        state.score = 0; state.distanceScore = 0; state.itemScore = 0; state.bonusScore = 0; state.xrayScore = 0;
+        state.timeLeft = cfg.time; state.timeTotal = cfg.time;
+        state.battery = 100; state.hearts = 3; state.shield = false;
+        state.collisions = 0; state.cpCollisions = 0; state.currentCP = 0;
+        state.itemsCollected = 0; state.detectors = 0;
+        state.slipTimer = 0; state.boostTimer = 0; state.invulnTimer = 0; state.shakeTimer = 0; state.doorMsgTimer = 0;
+        state.shownTips = {};
+        state.tipOpen = false;
         state.minDistReached = getRemainingDistance(0, 0);
 
         state.px = 0; state.pz = 0; state.yaw = 0; state.speed = 0;
@@ -1972,20 +2733,37 @@
         playerGroup.rotation.set(0, 0, 0);
         camera.position.set(0, 3.1, 4.8);
         camera.lookAt(0, 1.35, -4.5);
-        populateLevelEntities(levelNum);
+        populateLevelEntities(state.level);
 
         document.getElementById('start-modal').classList.remove('open');
         document.getElementById('summary-modal').classList.remove('open');
+        document.getElementById('p2-handoff-modal').classList.remove('open');
         document.getElementById('map-modal').classList.remove('open');
         document.getElementById('xray-ui').classList.remove('open');
+        document.getElementById('tip-modal').classList.remove('open');
         document.getElementById('hud').style.display = 'block';
         document.getElementById('touch-controls').style.display = isTouchDevice ? 'block' : 'none';
+
+        const turnPill = document.getElementById('hud-turn-pill');
+        if (state.playMode === '2p') {
+          turnPill.classList.add('active');
+          if (state.activePlayer === 1) {
+            turnPill.textContent = `👤 ตาของ: ${state.p1Name}${state.isDailyRun ? ' • 📅 เคสวันนี้' : ''}`;
+          } else {
+            turnPill.textContent = `👤 ตาของ: ${state.p2Name} (เป้า: ${state.p1Result.score} คะแนน / ${state.p1Result.timeUsed}วิ)`;
+          }
+        } else if (state.isDailyRun) {
+          turnPill.classList.add('active');
+          turnPill.textContent = `📅 เคสประจำวันนี้: ${TODAY_CASE.title}`;
+        } else {
+          turnPill.classList.remove('active');
+        }
 
         xrayBeamGroup.visible = false;
         targetAnatRing.visible = false;
         playerGroup.visible = true;
         AudioFX.checkpoint();
-        showFloat(`เริ่มภารกิจ! ${cfg.name}`, '#22d3ee');
+        showCheckpointTip(0);
       }
 
       function collectItem(it) {
@@ -1997,17 +2775,11 @@
         state.itemScore += def.score;
         state.score += def.score;
 
-        if (it.type === 'battery') {
-          state.battery = Math.min(100, state.battery + 20);
-        } else if (it.type === 'detector') {
-          state.detectors++;
-        } else if (it.type === 'apron') {
-          state.shield = true;
-        } else if (it.type === 'coffee') {
-          state.boostTimer = 5.0;
-        } else if (it.type === 'time') {
-          state.timeLeft += 5;
-        }
+        if (it.type === 'battery') state.battery = Math.min(100, state.battery + 20);
+        else if (it.type === 'detector') state.detectors++;
+        else if (it.type === 'apron') state.shield = true;
+        else if (it.type === 'coffee') state.boostTimer = 5.0;
+        else if (it.type === 'time') state.timeLeft += 5;
 
         AudioFX.pickup();
         spawnPickupBurst(it.x, getFloorHeight(it.x, it.z), it.z, def.color);
@@ -2015,14 +2787,11 @@
       }
 
       function handleActionKey() {
-        if (state.mode !== 'play') return;
-        // Check if near target bed -> enter X-Ray mode
-        const dBed = Math.hypot(state.px - TARGET_BED.x, state.pz - TARGET_BED.z);
-        if (dBed <= 5.5) {
+        if (state.mode !== 'play' || state.tipOpen) return;
+        if (Math.hypot(state.px - TARGET_BED.x, state.pz - TARGET_BED.z) <= 5.5) {
           enterXrayMode();
           return;
         }
-        // Otherwise collect any item within wider 3.2m radius
         let grabbed = false;
         for (const it of items) {
           if (!it.collected && Math.hypot(state.px - it.x, state.pz - it.z) <= 3.2) {
@@ -2061,23 +2830,18 @@
         showFloat(`💥 ชน${reason}! -50 คะแนน (-3 วิ)`, '#f87171');
 
         if (state.hearts <= 0) {
-          // Respawn at current checkpoint
-          const cp = CHECKPOINTS[state.currentCP];
-          state.px = cp.x;
-          state.pz = cp.z;
-          state.yaw = cp.yaw;
-          state.speed = 0;
-          state.hearts = 3;
-          state.cpCollisions = 0;
+          const cp = currentMap.checkpoints[state.currentCP];
+          state.px = cp.x; state.pz = cp.z; state.yaw = cp.yaw; state.speed = 0;
+          state.hearts = 3; state.cpCollisions = 0;
           showFloat(`🔄 หัวใจหมด! เริ่มใหม่ที่ ${cp.name}`, '#facc15');
         }
       }
 
       function checkCheckpoints() {
         const nextCP = state.currentCP + 1;
-        if (nextCP >= CHECKPOINTS.length) return;
-        const cp = CHECKPOINTS[nextCP];
-        if (state.pz <= cp.z + 2) {
+        if (nextCP >= currentMap.checkpoints.length) return;
+        const cp = currentMap.checkpoints[nextCP];
+        if (Math.hypot(state.px - cp.x, state.pz - cp.z) <= 8.5) {
           if (state.cpCollisions === 0) {
             state.bonusScore += 200;
             state.score += 200;
@@ -2088,11 +2852,12 @@
           state.currentCP = nextCP;
           state.cpCollisions = 0;
           AudioFX.checkpoint();
+          showCheckpointTip(nextCP);
         }
       }
 
       // =========================================================
-      // 10. WARD X-RAY IMAGING MODE (REQUIREMENT 7)
+      // 10. WARD X-RAY IMAGING MODE
       // =========================================================
       function enterXrayMode() {
         state.mode = 'xray';
@@ -2101,12 +2866,15 @@
         document.getElementById('touch-controls').style.display = 'none';
         document.getElementById('map-modal').classList.remove('open');
 
-        // Park player + portable beside the target bed
-        playerGroup.position.set(TARGET_BED.x - 1.9, 0, TARGET_BED.z);
-        playerGroup.rotation.y = -Math.PI / 2;
+        playerGroup.position.set(TARGET_BED.x + (TARGET_BED.parkDx || -1.9), 0, TARGET_BED.z);
+        playerGroup.rotation.y = TARGET_BED.parkYaw != null ? TARGET_BED.parkYaw : -Math.PI / 2;
 
-        // Pick random clinical case
-        const c = XRAY_CASES[Math.floor(Math.random() * XRAY_CASES.length)];
+        let c;
+        if (state.forcedCaseId) {
+          c = XRAY_CASES.find(x => x.id === state.forcedCaseId) || XRAY_CASES[0];
+        } else {
+          c = XRAY_CASES[Math.floor(Math.random() * XRAY_CASES.length)];
+        }
         state.activeCase = c;
         state.xrayAttempts = 3;
         state.xrayDone = false;
@@ -2117,15 +2885,13 @@
         targetAnatRing.visible = true;
         targetAnatRing.position.set(c.targetOffsetX, 1.23, c.targetOffsetZ);
 
-        // Setup UI
         document.getElementById('xray-case-name').textContent = c.name;
-        document.getElementById('xray-case-desc').textContent = c.desc;
+        document.getElementById('xray-case-desc').textContent = state.isDailyRun ? TODAY_CASE.desc : c.desc;
         document.getElementById('xray-attempts').textContent = 'โอกาส: 3/3';
         document.getElementById('xray-preview-wrap').classList.remove('show');
         document.getElementById('btn-xray-next').style.display = 'none';
         document.getElementById('btn-expose').disabled = false;
 
-        // Position green optimal zone bars on sliders
         const kvpBand = document.getElementById('band-kvp');
         kvpBand.style.left = ((c.kvpMin - 50) / (130 - 50) * 100) + '%';
         kvpBand.style.width = ((c.kvpMax - c.kvpMin) / (130 - 50) * 100) + '%';
@@ -2134,7 +2900,6 @@
         masBand.style.left = ((c.masMin - 1) / (45 - 1) * 100) + '%';
         masBand.style.width = ((c.masMax - c.masMin) / (45 - 1) * 100) + '%';
 
-        // Default sliders slightly outside optimal so player must adjust
         document.getElementById('slider-kvp').value = 65;
         document.getElementById('slider-mas').value = 12;
         updateXraySliderLabels();
@@ -2142,6 +2907,7 @@
 
         document.getElementById('xray-ui').classList.add('open');
         AudioFX.checkpoint();
+        showCheckpointTip(5);
       }
 
       function updateXraySliderLabels() {
@@ -2149,14 +2915,12 @@
         const mas = parseFloat(document.getElementById('slider-mas').value);
         document.getElementById('val-kvp').textContent = `${kvp} kVp`;
         document.getElementById('val-mas').textContent = `${mas.toFixed(1)} mAs`;
-        // Live update machine screen texture too
         if (screenMat) {
           screenMat.map.dispose();
           screenMat.map = makeScreenTexture(kvp, mas.toFixed(1));
           screenMat.needsUpdate = true;
         }
       }
-
       document.getElementById('slider-kvp').addEventListener('input', updateXraySliderLabels);
       document.getElementById('slider-mas').addEventListener('input', updateXraySliderLabels);
 
@@ -2184,11 +2948,9 @@
         }
       }
 
-      // D-pad buttons for X-ray tube movement
       const nudgeTube = (dx, dz) => {
-        if (state.mode !== 'xray' || state.xrayDone) return;
-        state.tubeX += dx;
-        state.tubeZ += dz;
+        if (state.mode !== 'xray' || state.xrayDone || state.tipOpen) return;
+        state.tubeX += dx; state.tubeZ += dz;
         updateTubeVisual();
       };
       document.getElementById('dpad-up').addEventListener('click', () => nudgeTube(0, -0.09));
@@ -2196,13 +2958,11 @@
       document.getElementById('dpad-left').addEventListener('click', () => nudgeTube(-0.09, 0));
       document.getElementById('dpad-right').addEventListener('click', () => nudgeTube(0.09, 0));
       document.getElementById('dpad-center').addEventListener('click', () => {
-        if (state.mode !== 'xray' || state.xrayDone) return;
-        state.tubeX *= 0.4;
-        state.tubeZ *= 0.4;
+        if (state.mode !== 'xray' || state.xrayDone || state.tipOpen) return;
+        state.tubeX *= 0.4; state.tubeZ *= 0.4;
         updateTubeVisual();
       });
 
-      // Procedural Radiograph Renderer
       function renderRadiograph(caseObj, kvp, mas, dx, dz) {
         const canvas = document.getElementById('radiograph-canvas');
         const ctx = canvas.getContext('2d');
@@ -2210,7 +2970,6 @@
         ctx.fillStyle = '#05080d';
         ctx.fillRect(0, 0, W, H);
 
-        // Compute exposure brightness from kVp and mAs relative to optimal midpoints
         const midKvp = (caseObj.kvpMin + caseObj.kvpMax) / 2;
         const midMas = (caseObj.masMin + caseObj.masMax) / 2;
         const expFactor = (kvp / midKvp) * 0.55 + (mas / midMas) * 0.45;
@@ -2220,27 +2979,20 @@
         ctx.translate(W / 2 - dx * 95, H / 2 - dz * 95);
 
         if (caseObj.id === 'abdomen') {
-          // Spine vertebrae
           ctx.fillStyle = `rgba(225,235,245,${Math.min(0.95, 0.72 / brightness)})`;
-          for (let i = -5; i <= 4; i++) {
-            ctx.fillRect(-13, i * 16, 26, 12);
-          }
-          // Pelvis ilium wings
+          for (let i = -5; i <= 4; i++) ctx.fillRect(-13, i * 16, 26, 12);
           ctx.strokeStyle = `rgba(215,228,240,${Math.min(0.9, 0.65 / brightness)})`;
           ctx.lineWidth = 10;
           ctx.beginPath();
           ctx.ellipse(-36, 56, 26, 20, -0.35, 0, Math.PI * 2);
           ctx.ellipse(36, 56, 26, 20, 0.35, 0, Math.PI * 2);
           ctx.stroke();
-          // Bowel gas shadows
           ctx.fillStyle = `rgba(15,23,42,${Math.min(0.85, 0.45 * brightness)})`;
           ctx.beginPath();
           ctx.ellipse(-28, -14, 18, 12, 0.2, 0, Math.PI * 2);
           ctx.ellipse(26, 8, 22, 14, -0.2, 0, Math.PI * 2);
           ctx.fill();
         } else {
-          // Chest PA / AP Supine
-          // Lungs (dark air-filled fields)
           const lungAlpha = Math.min(0.95, 0.55 * brightness);
           ctx.fillStyle = `rgba(18, 26, 38, ${lungAlpha})`;
           ctx.beginPath();
@@ -2248,7 +3000,6 @@
           ctx.ellipse(34, -4, 30, 58, -0.1, 0, Math.PI * 2);
           ctx.fill();
 
-          // Ribs
           ctx.strokeStyle = `rgba(220, 232, 245, ${Math.min(0.9, 0.52 / brightness)})`;
           ctx.lineWidth = 4;
           for (let r = -44; r <= 36; r += 16) {
@@ -2257,14 +3008,12 @@
             ctx.stroke();
           }
 
-          // Spine & Mediastinum + Heart silhouette
           ctx.fillStyle = `rgba(225, 236, 248, ${Math.min(0.95, 0.72 / brightness)})`;
           ctx.fillRect(-10, -72, 20, 140);
           ctx.beginPath();
           ctx.ellipse(14, 18, 24, 30, -0.2, 0, Math.PI * 2);
           ctx.fill();
 
-          // Clavicles
           ctx.lineWidth = 5;
           ctx.beginPath();
           ctx.moveTo(-6, -54); ctx.lineTo(-64, -64);
@@ -2273,7 +3022,6 @@
         }
         ctx.restore();
 
-        // Film border & marker
         ctx.strokeStyle = '#334155';
         ctx.lineWidth = 2;
         ctx.strokeRect(2, 2, W - 4, H - 4);
@@ -2283,7 +3031,7 @@
       }
 
       document.getElementById('btn-expose').addEventListener('click', () => {
-        if (state.mode !== 'xray' || state.xrayDone) return;
+        if (state.mode !== 'xray' || state.xrayDone || state.tipOpen) return;
         const c = state.activeCase;
         const kvp = parseFloat(document.getElementById('slider-kvp').value);
         const mas = parseFloat(document.getElementById('slider-mas').value);
@@ -2338,46 +3086,106 @@
         }
       });
 
-      document.getElementById('btn-xray-next').addEventListener('click', () => {
-        finishMission(true);
-      });
+      document.getElementById('btn-xray-next').addEventListener('click', () => finishMission(true));
 
       // =========================================================
-      // 11. MISSION SUMMARY / GAME OVER
+      // 11. MISSION SUMMARY & 2-PLAYER HEAD-TO-HEAD RESULTS
       // =========================================================
+      function computeTurnResult(success) {
+        const timeUsed = Math.max(1, Math.round(state.timeTotal - state.timeLeft));
+        const timeBonus = success ? Math.round(state.timeLeft * 8) : 0;
+        const finalScore = state.score + timeBonus;
+        let grade = 'C';
+        if (success && finalScore >= 1800 && state.collisions <= 1) grade = 'S';
+        else if (success && finalScore >= 1350) grade = 'A';
+        else if (success && finalScore >= 900) grade = 'B';
+        return {
+          name: state.activePlayer === 1 ? state.p1Name : state.p2Name,
+          success, score: finalScore, timeUsed, timeBonus,
+          collisions: state.collisions, items: state.itemsCollected, grade
+        };
+      }
+
       function finishMission(success) {
         state.mode = 'summary';
         document.getElementById('hud').style.display = 'none';
         document.getElementById('touch-controls').style.display = 'none';
         document.getElementById('xray-ui').classList.remove('open');
+        document.getElementById('tip-modal').classList.remove('open');
 
-        const timeUsed = Math.max(1, Math.round(state.timeTotal - state.timeLeft));
-        const timeBonus = success ? Math.round(state.timeLeft * 8) : 0;
-        const finalScore = state.score + timeBonus;
+        const res = computeTurnResult(success);
 
-        let grade = 'C';
-        if (success && finalScore >= 1800 && state.collisions <= 1) grade = 'S';
-        else if (success && finalScore >= 1350) grade = 'A';
-        else if (success && finalScore >= 900) grade = 'B';
+        // 2-Player Mode: after Player 1 finishes -> show Handoff to Player 2
+        if (state.playMode === '2p' && state.activePlayer === 1) {
+          state.p1Result = res;
+          document.getElementById('handoff-title').textContent = `จบตาของ ${state.p1Name}!`;
+          document.getElementById('handoff-sub').textContent = `ส่งต่อให้ ${state.p2Name} แข่งในด่านและเคสเดียวกัน ดูซิว่าใครจะถึง Ward เร็วกว่าและคะแนนเยอะกว่า!`;
+          document.getElementById('h-p1-name').textContent = state.p1Name;
+          document.getElementById('h-p1-score').textContent = res.score.toLocaleString();
+          document.getElementById('h-p1-time').textContent = `${res.timeUsed} วิ`;
+          document.getElementById('btn-start-p2').textContent = `🚀 เริ่มตาของ ${state.p2Name}`;
+          document.getElementById('p2-handoff-modal').classList.add('open');
+          if (success) AudioFX.victory(); else AudioFX.fail();
+          return;
+        }
 
-        document.getElementById('sum-grade').textContent = grade;
+        // 2-Player Mode: after Player 2 finishes -> show Head-to-Head Comparison
+        if (state.playMode === '2p' && state.activePlayer === 2) {
+          const p1 = state.p1Result;
+          const p2 = res;
+          document.getElementById('solo-summary-view').style.display = 'none';
+          document.getElementById('vs-summary-view').style.display = 'block';
+          document.getElementById('sum-tag').textContent = '🏆 2-PLAYER HEAD-TO-HEAD RESULT';
+
+          let winIdx = 0; // 0 tie, 1 p1, 2 p2
+          if (p1.score > p2.score) winIdx = 1;
+          else if (p2.score > p1.score) winIdx = 2;
+          else if (p1.timeUsed < p2.timeUsed) winIdx = 1;
+          else if (p2.timeUsed < p1.timeUsed) winIdx = 2;
+
+          const faster = p1.timeUsed < p2.timeUsed ? p1.name : (p2.timeUsed < p1.timeUsed ? p2.name : 'เสมอกัน');
+          document.getElementById('vs-winner-title').textContent = winIdx === 0
+            ? '🤝 เสมอกันอย่างสูสี!'
+            : `🏆 ผู้ชนะคือ ${winIdx === 1 ? p1.name : p2.name}!`;
+          document.getElementById('vs-winner-sub').textContent = `ถึง Ward เร็วกว่า: ${faster} • ตัดสินผู้ชนะจากคะแนนรวม (หากคะแนนเท่ากันดูเวลาที่เร็วกว่า)`;
+
+          const renderCol = (p, isWin) => `
+            <div class="vs-col ${isWin ? 'winner' : ''}">
+              <div class="vs-name">${isWin ? '👑 ' : ''}${p.name} (เกรด ${p.grade})</div>
+              <div class="vs-row"><span>คะแนนรวม</span><strong style="color:var(--cyan);">${p.score.toLocaleString()}</strong></div>
+              <div class="vs-row"><span>เวลาที่ใช้</span><strong>${p.timeUsed} วินาที</strong></div>
+              <div class="vs-row"><span>จำนวนครั้งที่ชน</span><strong>${p.collisions} ครั้ง</strong></div>
+              <div class="vs-row"><span>Item ที่เก็บได้</span><strong>${p.items} ชิ้น</strong></div>
+              <div class="vs-row"><span>สถานะภารกิจ</span><strong>${p.success ? '✅ สำเร็จ' : '⏱️ หมดเวลา'}</strong></div>
+            </div>
+          `;
+          document.getElementById('vs-grid').innerHTML = renderCol(p1, winIdx === 1) + renderCol(p2, winIdx === 2);
+          document.getElementById('summary-modal').classList.add('open');
+          AudioFX.victory();
+          return;
+        }
+
+        // Solo Mode Summary
+        document.getElementById('solo-summary-view').style.display = 'block';
+        document.getElementById('vs-summary-view').style.display = 'none';
+        document.getElementById('sum-tag').textContent = state.isDailyRun ? '📅 DAILY CASE REPORT' : '🏁 MISSION REPORT';
+        document.getElementById('sum-grade').textContent = res.grade;
         document.getElementById('sum-title').textContent = success ? 'ภารกิจเอกซเรย์สำเร็จ!' : 'หมดเวลาภารกิจ!';
         document.getElementById('sum-sub').textContent = success
           ? `ส่งเครื่อง Portable X-Ray ถึง ${LEVELS[state.level].targetLabel} และถ่ายภาพเรียบร้อย`
           : 'เวลาหมดก่อนถึงเตียงผู้ป่วย ลองวางแผนเส้นทางและเก็บนาฬิกาทรายเพิ่มเวลาดูนะ!';
-        document.getElementById('sum-score').textContent = finalScore.toLocaleString();
-        document.getElementById('sum-time').textContent = `${timeUsed} วินาที`;
-        document.getElementById('sum-hits').textContent = `${state.collisions} ครั้ง`;
-        document.getElementById('sum-items').textContent = `${state.itemsCollected} ชิ้น`;
+        document.getElementById('sum-score').textContent = res.score.toLocaleString();
+        document.getElementById('sum-time').textContent = `${res.timeUsed} วินาที`;
+        document.getElementById('sum-hits').textContent = `${res.collisions} ครั้ง`;
+        document.getElementById('sum-items').textContent = `${res.items} ชิ้น`;
 
         document.getElementById('sum-breakdown').innerHTML = `
           <div>• คะแนนระยะทาง: <strong>+${state.distanceScore}</strong></div>
           <div>• คะแนนเก็บ Item (${state.itemsCollected} ชิ้น): <strong>+${state.itemScore}</strong></div>
           <div>• โบนัส No Collision ระหว่าง Checkpoint: <strong>+${state.bonusScore}</strong></div>
-          <div>• โบนัสถึง Ward ตรงเวลา: <strong>+${timeBonus}</strong></div>
+          <div>• โบนัสถึง Ward ตรงเวลา: <strong>+${res.timeBonus}</strong></div>
           <div>• คะแนนถ่ายภาพเอกซเรย์: <strong>+${state.xrayScore}</strong></div>
         `;
-
         document.getElementById('summary-modal').classList.add('open');
         if (success) AudioFX.victory(); else AudioFX.fail();
       }
@@ -2394,38 +3202,54 @@
         ctx.fillStyle = '#071120';
         ctx.fillRect(0, 0, W, H);
 
-        // World bounds: x in [-16, 72] (88m), z in [-192, 14] (206m)
-        const mapX = (wx) => {
-          if (isFull) return ((wx + 16) / 88) * (W - 60) + 30;
-          return ((wx + 16) / 88) * (W - 18) + 9;
-        };
-        const mapY = (wz) => {
-          // Put START at bottom, FINISH at top-right
-          if (isFull) return ((wz - (-192)) / 206) * (H - 40) + 20;
-          return ((wz - (-192)) / 206) * (H - 18) + 9;
-        };
+        // Auto-fit world bounds for the active level's floor plan
+        let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+        currentMap.zones.forEach(z => {
+          if (z.minX < minX) minX = z.minX;
+          if (z.maxX > maxX) maxX = z.maxX;
+          if (z.minZ < minZ) minZ = z.minZ;
+          if (z.maxZ > maxZ) maxZ = z.maxZ;
+        });
+        const pad = isFull ? 32 : 10;
+        const spanX = (maxX - minX) + 14;
+        const spanZ = (maxZ - minZ) + 14;
+        const scale = Math.min((W - pad * 2) / spanX, (H - pad * 2) / spanZ);
+        const offX = (W - (maxX - minX) * scale) / 2 - minX * scale;
+        const offY = (H - (maxZ - minZ) * scale) / 2 - minZ * scale;
 
-        // Draw walkable zones
-        WALKABLE_ZONES.forEach(z => {
-          const x1 = mapX(z.minX), x2 = mapX(z.maxX);
-          const y1 = mapY(z.minZ), y2 = mapY(z.maxZ);
-          ctx.fillStyle = z.id === 'finish' ? 'rgba(34,197,94,0.22)' : 'rgba(13,148,136,0.22)';
+        const mapX = (wx) => wx * scale + offX;
+        const mapY = (wz) => wz * scale + offY;
+
+        currentMap.zones.forEach(z => {
+          const x1 = mapX(z.minX), x2 = mapX(z.maxX), y1 = mapY(z.minZ), y2 = mapY(z.maxZ);
+          ctx.fillStyle = z.id === 'finish' ? 'rgba(34,197,94,0.22)' : (z.er ? 'rgba(239,68,68,0.18)' : 'rgba(13,148,136,0.22)');
           ctx.strokeStyle = 'rgba(34,211,238,0.45)';
           ctx.lineWidth = isFull ? 2 : 1;
           ctx.fillRect(x1, y1, x2 - x1, y2 - y1);
           ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
         });
 
-        // Blue route line
+        // Highlight uphill/downhill ramps in amber on the map
+        currentMap.ramps.forEach(r => {
+          const lo = Math.min(r.start, r.end), hi = Math.max(r.start, r.end);
+          const x1 = r.axis === 'x' ? mapX(lo) : mapX(r.minCross);
+          const x2 = r.axis === 'x' ? mapX(hi) : mapX(r.maxCross);
+          const y1 = r.axis === 'z' ? mapY(lo) : mapY(r.minCross);
+          const y2 = r.axis === 'z' ? mapY(hi) : mapY(r.maxCross);
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.28)';
+          ctx.fillRect(x1, y1, x2 - x1, y2 - y1);
+        });
+
+        // Blue guiding route line along waypoints
         ctx.strokeStyle = '#06b6d4';
         ctx.lineWidth = isFull ? 3 : 2;
         ctx.beginPath();
-        ctx.moveTo(mapX(0), mapY(4));
-        ctx.lineTo(mapX(0), mapY(-176));
-        ctx.lineTo(mapX(TARGET_BED.x), mapY(TARGET_BED.z));
+        currentMap.guidePath.forEach(([gx, gz], i) => {
+          if (i === 0) ctx.moveTo(mapX(gx), mapY(gz));
+          else ctx.lineTo(mapX(gx), mapY(gz));
+        });
         ctx.stroke();
 
-        // Automatic doors
         autoDoors.forEach(d => {
           ctx.fillStyle = d.openAmount > 0.5 ? '#a855f7' : '#ef4444';
           ctx.beginPath();
@@ -2433,7 +3257,6 @@
           ctx.fill();
         });
 
-        // NPCs
         ctx.fillStyle = '#facc15';
         npcs.forEach(n => {
           ctx.beginPath();
@@ -2441,11 +3264,9 @@
           ctx.fill();
         });
 
-        // Target Bed
         ctx.fillStyle = '#22c55e';
         ctx.fillRect(mapX(TARGET_BED.x) - (isFull ? 8 : 4), mapY(TARGET_BED.z) - (isFull ? 8 : 4), isFull ? 16 : 8, isFull ? 16 : 8);
 
-        // Player dot + heading arrow
         const px = mapX(state.px), py = mapY(state.pz);
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
@@ -2458,16 +3279,12 @@
         ctx.lineTo(px - Math.sin(state.yaw) * (isFull ? 14 : 8), py - Math.cos(state.yaw) * (isFull ? 14 : 8));
         ctx.stroke();
 
-        if (isFull) {
-          ctx.fillStyle = '#e2e8f0';
-          ctx.font = 'bold 13px Prompt, sans-serif';
-          ctx.fillText('START: แผนกรังสี', mapX(11), mapY(0));
-          ctx.fillText('CP1: Corridor A (ทางลาด)', mapX(7), mapY(-38));
-          ctx.fillText('CP2: OPD', mapX(12), mapY(-84));
-          ctx.fillText('CP3: ER', mapX(11), mapY(-124));
-          ctx.fillText('CP4: Corridor B (ประตูอัตโนมัติ)', mapX(8), mapY(-164));
-          ctx.fillStyle = '#4ade80';
-          ctx.fillText('FINISH: Ward เตียงเป้าหมาย', mapX(43), mapY(-160));
+        if (isFull && currentMap.mapLabels) {
+          ctx.font = 'bold 12px Prompt, sans-serif';
+          currentMap.mapLabels.forEach(([txt, lx, lz, col]) => {
+            ctx.fillStyle = col || '#e2e8f0';
+            ctx.fillText(txt, mapX(lx), mapY(lz));
+          });
         }
       }
 
@@ -2480,6 +3297,15 @@
       // =========================================================
       // 13. UI EVENT BINDINGS
       // =========================================================
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          state.playMode = btn.dataset.mode;
+          document.getElementById('p2-names').classList.toggle('show', state.playMode === '2p');
+        });
+      });
+
       document.querySelectorAll('.level-card').forEach(btn => {
         btn.addEventListener('click', () => {
           document.querySelectorAll('.level-card').forEach(b => b.classList.remove('selected'));
@@ -2488,8 +3314,13 @@
         });
       });
 
-      document.getElementById('btn-start-game').addEventListener('click', () => startGame(state.level));
-      document.getElementById('btn-play-again').addEventListener('click', () => startGame(state.level));
+      document.getElementById('btn-start-game').addEventListener('click', () => beginMatch(state.level, false));
+      document.getElementById('btn-start-daily').addEventListener('click', () => beginMatch(TODAY_CASE.level, true));
+      document.getElementById('btn-start-p2').addEventListener('click', () => {
+        state.activePlayer = 2;
+        startTurn();
+      });
+      document.getElementById('btn-play-again').addEventListener('click', () => beginMatch(state.level, state.isDailyRun));
       document.getElementById('btn-change-level').addEventListener('click', () => {
         document.getElementById('summary-modal').classList.remove('open');
         document.getElementById('start-modal').classList.add('open');
@@ -2536,12 +3367,12 @@
         document.getElementById('hud-item-count').textContent = state.itemsCollected;
         document.getElementById('hud-det-count').textContent = state.detectors;
 
-        // Status alerts
         const alerts = [];
         if (state.slipTimer > 0) alerts.push(`<span class="alert-chip slip">⚠️ พื้นลื่น! (${state.slipTimer.toFixed(1)}s)</span>`);
         if (state.boostTimer > 0) alerts.push(`<span class="alert-chip boost">⚡ ความเร็วเพิ่ม! (${state.boostTimer.toFixed(1)}s)</span>`);
         const slope = getSlopeInDirection(state.px, state.pz, -Math.sin(state.yaw), -Math.cos(state.yaw));
         if (slope > 0.05) alerts.push(`<span class="alert-chip incline">⛰️ กำลังเข็นขึ้นเนิน</span>`);
+        else if (slope < -0.05) alerts.push(`<span class="alert-chip boost">⬇️ กำลังเข็นลงเนิน (เร็วขึ้น!)</span>`);
         if (Math.hypot(state.px - TARGET_BED.x, state.pz - TARGET_BED.z) <= 5.5) {
           alerts.push(`<span class="alert-chip prompt">🟢 ถึงเตียงผู้ป่วยแล้ว! กด E เริ่มถ่ายภาพ</span>`);
         }
@@ -2556,14 +3387,12 @@
         const dt = Math.min(clock.getDelta(), 0.05);
         elapsed += dt;
 
-        // Blinking green target bed beacon
         const blink = 0.55 + 0.45 * Math.sin(elapsed * 6.5);
         beaconLight.intensity = 0.6 + blink * 1.4;
         beaconOrb.scale.setScalar(0.85 + blink * 0.35);
         targetRing.material.opacity = 0.4 + blink * 0.5;
 
         if (state.mode === 'menu') {
-          // Scenic orbiting preview camera INSIDE the Radiology room (z < 7.5)
           camera.position.set(Math.sin(elapsed * 0.4) * 4.5, 3.2, 4.8 + Math.cos(elapsed * 0.4) * 1.4);
           camera.lookAt(0, 1.3, -4);
           renderer.render(scene, camera);
@@ -2571,15 +3400,13 @@
         }
 
         if (state.mode === 'xray') {
-          // Move tube smoothly with keyboard arrows / WASD
-          if (!state.xrayDone) {
+          if (!state.xrayDone && !state.tipOpen) {
             const tSpd = 0.72 * dt;
             if (keys['arrowup'] || keys['w']) { state.tubeZ -= tSpd; updateTubeVisual(); }
             if (keys['arrowdown'] || keys['s']) { state.tubeZ += tSpd; updateTubeVisual(); }
             if (keys['arrowleft'] || keys['a']) { state.tubeX -= tSpd; updateTubeVisual(); }
             if (keys['arrowright'] || keys['d']) { state.tubeX += tSpd; updateTubeVisual(); }
           }
-          // Close-up camera over patient bed
           camera.position.lerp(new THREE.Vector3(TARGET_BED.x - 1.4, 4.1, TARGET_BED.z + 2.8), 0.08);
           camera.lookAt(TARGET_BED.x, 1.15, TARGET_BED.z);
           renderer.render(scene, camera);
@@ -2588,8 +3415,7 @@
 
         if (state.mode === 'play') {
           const mapOpen = document.getElementById('map-modal').classList.contains('open');
-          if (!mapOpen) {
-            // Timers
+          if (!mapOpen && !state.tipOpen) {
             state.timeLeft -= dt;
             if (state.timeLeft <= 0) {
               state.timeLeft = 0;
@@ -2602,31 +3428,21 @@
             if (state.shakeTimer > 0) state.shakeTimer = Math.max(0, state.shakeTimer - dt);
             if (state.doorMsgTimer > 0) state.doorMsgTimer = Math.max(0, state.doorMsgTimer - dt);
 
-            // Player Input
-            let throttle = 0;
-            let steer = 0;
+            let throttle = 0, steer = 0;
             if (keys['w'] || keys['arrowup']) throttle += 1;
             if (keys['s'] || keys['arrowdown']) throttle -= 1;
             if (keys['a'] || keys['arrowleft']) steer += 1;
             if (keys['d'] || keys['arrowright']) steer -= 1;
-
             if (Math.abs(touchInput.y) > 0.1) throttle = touchInput.y;
             if (Math.abs(touchInput.x) > 0.1) steer = -touchInput.x;
 
             const isBrake = keys[' '] || touchInput.brake;
             const isSprint = (keys['shift'] || touchInput.sprint) && state.battery > 1;
+            if (state.slipTimer > 0) steer += Math.sin(elapsed * 12) * 0.75;
 
-            // Slippery wobble when Wet Floor triggered
-            if (state.slipTimer > 0) {
-              steer += Math.sin(elapsed * 12) * 0.75;
-            }
-
-            // Slope effect (uphill slows pushing)
-            const fwdX = -Math.sin(state.yaw);
-            const fwdZ = -Math.cos(state.yaw);
+            const fwdX = -Math.sin(state.yaw), fwdZ = -Math.cos(state.yaw);
             const slope = getSlopeInDirection(state.px, state.pz, fwdX, fwdZ);
             const slopeFactor = slope > 0.04 ? 0.62 : (slope < -0.04 ? 1.15 : 1.0);
-
             const batFactor = state.battery > 0 ? 1.0 : 0.55;
             const boostFactor = state.boostTimer > 0 ? 1.38 : 1.0;
             const sprintFactor = isSprint ? 1.42 : 1.0;
@@ -2645,48 +3461,30 @@
               if (Math.abs(state.speed) < 0.08) state.speed = 0;
             }
 
-            // Battery drain
             if (Math.abs(state.speed) > 0.6) {
-              const drain = isSprint ? 5.8 : 1.35;
-              state.battery = Math.max(0, state.battery - drain * dt);
+              state.battery = Math.max(0, state.battery - (isSprint ? 5.8 : 1.35) * dt);
             }
 
-            // Steering
             const turnRate = (state.slipTimer > 0 ? 1.8 : 2.45) * (state.speed >= -0.2 ? 1 : -1);
             state.yaw += steer * turnRate * dt;
 
-            // Attempt movement with smooth wall sliding
             const dx = -Math.sin(state.yaw) * state.speed * dt;
             const dz = -Math.cos(state.yaw) * state.speed * dt;
+            let nextX = state.px + dx, nextZ = state.pz + dz;
 
-            let nextX = state.px + dx;
-            let nextZ = state.pz + dz;
-
-            // Check automatic doors blocking
             let blockedByDoor = false;
             for (const d of autoDoors) {
               if (d.openAmount < 0.68) {
-                if (d.axis === 'z' && Math.abs(nextZ - d.z) < 0.95 && Math.abs(nextX - d.x) < 4.2) {
-                  blockedByDoor = true;
-                } else if (d.axis === 'x' && Math.abs(nextX - d.x) < 0.95 && Math.abs(nextZ - d.z) < 4.2) {
-                  blockedByDoor = true;
-                }
+                if (d.axis === 'z' && Math.abs(nextZ - d.z) < 0.95 && Math.abs(nextX - d.x) < 4.2) blockedByDoor = true;
+                else if (d.axis === 'x' && Math.abs(nextX - d.x) < 0.95 && Math.abs(nextZ - d.z) < 4.2) blockedByDoor = true;
               }
             }
 
             if (!blockedByDoor) {
-              if (isInsideWalkable(nextX, nextZ)) {
-                state.px = nextX;
-                state.pz = nextZ;
-              } else if (isInsideWalkable(nextX, state.pz)) {
-                state.px = nextX;
-                state.speed *= 0.7;
-              } else if (isInsideWalkable(state.px, nextZ)) {
-                state.pz = nextZ;
-                state.speed *= 0.7;
-              } else {
-                state.speed *= 0.25;
-              }
+              if (isInsideWalkable(nextX, nextZ)) { state.px = nextX; state.pz = nextZ; }
+              else if (isInsideWalkable(nextX, state.pz)) { state.px = nextX; state.speed *= 0.7; }
+              else if (isInsideWalkable(state.px, nextZ)) { state.pz = nextZ; state.speed *= 0.7; }
+              else state.speed *= 0.25;
             } else {
               state.speed = -1.5;
               if (state.doorMsgTimer <= 0) {
@@ -2695,7 +3493,6 @@
               }
             }
 
-            // Distance progress score
             const curDist = getRemainingDistance(state.px, state.pz);
             if (curDist < state.minDistReached) {
               const gained = (state.minDistReached - curDist) * 2;
@@ -2704,7 +3501,6 @@
               state.minDistReached = curDist;
             }
 
-            // Update player 3D transform & wheel/leg animation
             const py = getFloorHeight(state.px, state.pz);
             playerGroup.position.set(state.px, py, state.pz);
             playerGroup.rotation.y = state.yaw;
@@ -2718,94 +3514,87 @@
               techLeftLeg.rotation.x = Math.sin(state.walkPhase) * 0.5;
               techRightLeg.rotation.x = -Math.sin(state.walkPhase) * 0.5;
             } else {
-              techLeftLeg.rotation.x = 0;
-              techRightLeg.rotation.x = 0;
+              techLeftLeg.rotation.x = 0; techRightLeg.rotation.x = 0;
             }
 
-            // Update Automatic Doors
             autoDoors.forEach(d => {
-              const t = (elapsed + d.phase) % d.cycle;
-              const ratio = t / d.cycle;
-              // Open for first 52% of cycle, closing/closed for rest
-              let openTarget = ratio < 0.52 ? 1 : 0;
+              const ratio = ((elapsed + d.phase) % d.cycle) / d.cycle;
+              const openTarget = ratio < 0.52 ? 1 : 0;
               d.openAmount += (openTarget - d.openAmount) * Math.min(1, 7 * dt);
               d.leftLeaf.position.x = -1.9 - d.openAmount * 2.1;
               d.rightLeaf.position.x = 1.9 + d.openAmount * 2.1;
               d.statusMat.color.setHex(d.openAmount > 0.72 ? 0x22c55e : (d.openAmount > 0.25 ? 0xfacc15 : 0xef4444));
             });
 
-            // Update NPCs with AI (patrol, sudden stops/chatting)
             npcs.forEach(n => {
-              if (n.pauseTimer > 0) {
-                n.pauseTimer -= dt;
-              } else {
-                if (n.stopChance > 0 && Math.random() < n.stopChance) {
-                  n.pauseTimer = 1.2 + Math.random() * 1.4;
+              let isMoving = false;
+              if (n.pauseTimer > 0) n.pauseTimer -= dt;
+              else if (n.stopChance > 0 && Math.random() < n.stopChance) n.pauseTimer = 1.2 + Math.random() * 1.4;
+              else {
+                const tx = n.dir === 1 ? n.endX : n.startX;
+                const tz = n.dir === 1 ? n.endZ : n.startZ;
+                const vx = tx - n.x, vz = tz - n.z, dist = Math.hypot(vx, vz);
+                if (dist < 0.35) n.dir *= -1;
+                else {
+                  n.x += (vx / dist) * n.speed * dt;
+                  n.z += (vz / dist) * n.speed * dt;
+                  n.mesh.rotation.y = Math.atan2(vx, vz);
+                  isMoving = true;
+                }
+              }
+              if (n.human) {
+                if (isMoving) {
+                  n.walkPhase += n.speed * dt * 3.1;
+                  const swing = Math.sin(n.walkPhase) * 0.55;
+                  n.human.leftLeg.rotation.x = swing;
+                  n.human.rightLeg.rotation.x = -swing;
+                  if (n.type !== 'nurse' && n.type !== 'porter') {
+                    n.human.leftArm.rotation.x = -swing * 0.65;
+                    if (n.type !== 'doctor') n.human.rightArm.rotation.x = swing * 0.65;
+                  }
                 } else {
-                  const tx = n.dir === 1 ? n.endX : n.startX;
-                  const tz = n.dir === 1 ? n.endZ : n.startZ;
-                  const vx = tx - n.x, vz = tz - n.z;
-                  const dist = Math.hypot(vx, vz);
-                  if (dist < 0.35) {
-                    n.dir *= -1;
-                  } else {
-                    n.x += (vx / dist) * n.speed * dt;
-                    n.z += (vz / dist) * n.speed * dt;
-                    n.mesh.rotation.y = Math.atan2(vx, vz);
+                  n.human.leftLeg.rotation.x *= 0.8;
+                  n.human.rightLeg.rotation.x *= 0.8;
+                  if (n.type !== 'nurse' && n.type !== 'porter') {
+                    n.human.leftArm.rotation.x *= 0.8;
+                    if (n.type !== 'doctor') n.human.rightArm.rotation.x *= 0.8;
                   }
                 }
               }
               n.mesh.position.set(n.x, getFloorHeight(n.x, n.z), n.z);
-
-              // Collision check with player
               if (Math.hypot(state.px - n.x, state.pz - n.z) < n.radius + 0.65) {
-                const label = n.type === 'fast_cart' ? 'รถเข็นสวนเลน' : (n.type === 'nurse' ? 'รถยาพยาบาล' : 'คนเดินในโรงพยาบาล');
+                const label = n.type === 'fast_cart' ? 'รถเข็นสวนเลน'
+                  : (n.type === 'nurse' ? 'รถยาพยาบาล'
+                  : (n.type === 'porter' ? 'รถเปลพนักงานเวรเปล'
+                  : (n.type === 'doctor' ? 'แพทย์เดินตรวจ' : 'คนเดินในโรงพยาบาล')));
                 triggerCollision(label);
               }
             });
 
-            // Static obstacles collision
             for (const o of staticObstacles) {
-              if (Math.hypot(state.px - o.x, state.pz - o.z) < o.radius + 0.6) {
-                triggerCollision('รถเข็น/เตียง');
-              }
+              if (Math.hypot(state.px - o.x, state.pz - o.z) < o.radius + 0.6) triggerCollision('รถเข็น/เตียง');
             }
-
-            // Wet floor check
             for (const w of wetFloors) {
               if (Math.hypot(state.px - w.x, state.pz - w.z) < w.radius && state.slipTimer <= 0.1) {
-                state.slipTimer = 3.0;
-                AudioFX.slip();
+                state.slipTimer = 3.0; AudioFX.slip();
                 showFloat('💦 พื้นเปียก! ลื่นควบคุมยาก 3 วินาที', '#facc15');
               }
             }
-
-            // Collectible Items spin & pickup
             for (const it of items) {
               if (it.collected) continue;
               it.spinMesh.rotation.y += 2.2 * dt;
               it.spinMesh.position.y = 0.85 + Math.sin(elapsed * 3.5 + it.z) * 0.14;
-              if (Math.hypot(state.px - it.x, state.pz - it.z) < 1.35) {
-                collectItem(it);
-              }
+              if (Math.hypot(state.px - it.x, state.pz - it.z) < 1.35) collectItem(it);
             }
-
-            // Particles update
             for (let i = particles.length - 1; i >= 0; i--) {
               const p = particles[i];
               p.life -= dt;
-              p.mesh.position.x += p.vx * dt;
-              p.mesh.position.y += p.vy * dt;
-              p.mesh.position.z += p.vz * dt;
+              p.mesh.position.x += p.vx * dt; p.mesh.position.y += p.vy * dt; p.mesh.position.z += p.vz * dt;
               p.vy -= 6 * dt;
               p.mesh.scale.setScalar(Math.max(0.01, p.life * 1.8));
-              if (p.life <= 0) {
-                dynamicGroup.remove(p.mesh);
-                particles.splice(i, 1);
-              }
+              if (p.life <= 0) { dynamicGroup.remove(p.mesh); particles.splice(i, 1); }
             }
 
-            // Checkpoints & Finish trigger
             checkCheckpoints();
             if (Math.hypot(state.px - TARGET_BED.x, state.pz - TARGET_BED.z) < 3.0) {
               enterXrayMode();
@@ -2813,20 +3602,13 @@
             }
           }
 
-          // Smooth Third-Person Camera behind player (clamped inside walkable zones so walls never block the view)
-          const camDist = 4.8;
-          const camHeight = 3.1;
-          const sinY = Math.sin(state.yaw);
-          const cosY = Math.cos(state.yaw);
+          // Safe Third-Person Camera with Wall-Clamping
+          const camDist = 4.8, camHeight = 3.1;
+          const sinY = Math.sin(state.yaw), cosY = Math.cos(state.yaw);
           let safeDist = 0.6;
           for (let d = 0.8; d <= camDist; d += 0.25) {
-            const testX = state.px + sinY * d;
-            const testZ = state.pz + cosY * d;
-            if (isInsideWalkable(testX, testZ, 0.45)) {
-              safeDist = d;
-            } else {
-              break;
-            }
+            if (isInsideWalkable(state.px + sinY * d, state.pz + cosY * d, 0.45)) safeDist = d;
+            else break;
           }
           const desiredCam = new THREE.Vector3(
             state.px + sinY * safeDist,
@@ -2838,11 +3620,7 @@
             desiredCam.y += (Math.random() - 0.5) * 0.35;
           }
           camera.position.lerp(desiredCam, 0.16);
-          camera.lookAt(
-            state.px - sinY * 4.5,
-            getFloorHeight(state.px, state.pz) + 1.35,
-            state.pz - cosY * 4.5
-          );
+          camera.lookAt(state.px - sinY * 4.5, getFloorHeight(state.px, state.pz) + 1.35, state.pz - cosY * 4.5);
           playerSpot.position.set(state.px, getFloorHeight(state.px, state.pz) + 3.2, state.pz);
 
           updateHUD();
